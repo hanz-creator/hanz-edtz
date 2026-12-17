@@ -1,0 +1,2494 @@
+<!DOCTYPE html>
+<html lang="id" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hanz Edtz — Editing, Sinematografi &amp; Film Portfolio</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Bebas Neue (Display Sinematik), Plus Jakarta Sans (UI & Body), JetBrains Mono (Timecode & Metadata) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Bebas Neue"', 'Impact', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            obsidian: '#070709',
+            charcoal: '#0f1015',
+            surface: '#15171f',
+            accent: '#e11d48',
+            accentSoft: '#fb7185',
+            electric: '#38bdf8',
+          },
+          keyframes: {
+            cinematicEnter: {
+              '0%': { opacity: '0', transform: 'translateY(18px) scale(0.985)', filter: 'blur(4px)' },
+              '100%': { opacity: '1', transform: 'translateY(0) scale(1)', filter: 'blur(0)' },
+            },
+            cinematicExit: {
+              '0%': { opacity: '1', transform: 'translateY(0) scale(1)', filter: 'blur(0)' },
+              '100%': { opacity: '0', transform: 'translateY(-12px) scale(0.99)', filter: 'blur(3px)' },
+            },
+            logoReveal: {
+              '0%': { opacity: '0', letterSpacing: '0.35em', transform: 'scale(0.9)' },
+              '60%': { opacity: '1', letterSpacing: '0.14em', transform: 'scale(1.02)' },
+              '100%': { opacity: '1', letterSpacing: '0.08em', transform: 'scale(1)' },
+            },
+            floatPulse: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-6px)' },
+            },
+          },
+          animation: {
+            'cinematic-enter': 'cinematicEnter 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            'cinematic-exit': 'cinematicExit 0.28s cubic-bezier(0.4, 0, 1, 1) forwards',
+            'logo-reveal': 'logoReveal 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            'float-pulse': 'floatPulse 3.2s ease-in-out infinite',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Custom Scrollbar & Cinematic Visual Effects */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #070709;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #242736;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3b4057;
+    }
+
+    /* Efek pudar halus dari atas ke bawah untuk latar video saat berada di sub-menu */
+    .video-top-fade-mask {
+      -webkit-mask-image: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.92) 0%,
+        rgba(0, 0, 0, 0.65) 45%,
+        rgba(0, 0, 0, 0.18) 80%,
+        rgba(0, 0, 0, 0) 100%
+      );
+      mask-image: linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0.92) 0%,
+        rgba(0, 0, 0, 0.65) 45%,
+        rgba(0, 0, 0, 0.18) 80%,
+        rgba(0, 0, 0, 0) 100%
+      );
+    }
+
+    /* Efek layar penuh pada menu Home dengan gradasi kontras agar teks Hanz Edtz tajam */
+    .video-home-overlay {
+      background:
+        radial-gradient(circle at 50% 42%, rgba(7, 7, 9, 0.28) 0%, rgba(7, 7, 9, 0.78) 72%, rgba(7, 7, 9, 0.95) 100%),
+        linear-gradient(to bottom, rgba(7, 7, 9, 0.45) 0%, rgba(7, 7, 9, 0.2) 50%, rgba(7, 7, 9, 0.88) 100%);
+    }
+
+    /* Subtle film grain / scanline feel */
+    .film-grain {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+
+    /* Preloader wipe-up transition */
+    .preloader-wipe-out {
+      clip-path: inset(0 0 100% 0);
+      opacity: 0;
+      transition: clip-path 0.8s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.6s ease;
+      pointer-events: none;
+    }
+  </style>
+</head>
+
+<body class="bg-obsidian text-zinc-100 font-sans antialiased selection:bg-rose-600 selection:text-white overflow-x-hidden">
+
+  <!-- ===================================================================== -->
+  <!-- 1. INTRO PRELOADER / LOGO INTRO (HDN - HANZ PROJECT)                  -->
+  <!-- ===================================================================== -->
+  <div
+    id="intro-preloader"
+    class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black px-6 transition-all duration-700"
+  >
+    <div class="relative flex flex-col items-center text-center animate-logo-reveal">
+      <!-- Gambar Referensi Logo Intro (Screenshot_20261217_122632.jpg_2.jpeg) dengan fallback SVG HDN tajam -->
+      <div class="relative w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center rounded-3xl overflow-hidden border border-white/10 bg-zinc-950 shadow-[0_0_60px_rgba(225,29,72,0.18)]">
+        <img
+          id="intro-logo-img"
+          data-brand-logo="true"
+          src="Screenshot_20261217_122632.jpg_2.jpeg"
+          alt="Logo Intro HDN - Hanz Project"
+          class="w-full h-full object-contain"
+        />
+      </div>
+
+      <p class="mt-5 font-mono text-xs tracking-[0.35em] text-rose-400 uppercase">
+        HDN • HANZ PROJECT
+      </p>
+      <p class="mt-1 font-display text-2xl sm:text-3xl tracking-widest text-white/90">
+        CINEMATIC EDITING STUDIO
+      </p>
+
+      <!-- Progress bar tipis -->
+      <div class="mt-6 w-48 h-1 bg-white/10 rounded-full overflow-hidden">
+        <div id="preloader-bar" class="h-full w-0 bg-gradient-to-r from-rose-600 via-rose-400 to-sky-400 transition-all duration-1000 ease-out"></div>
+      </div>
+
+      <button
+        type="button"
+        onclick="dismissPreloader()"
+        class="mt-6 text-xs font-mono text-zinc-400 hover:text-white underline underline-offset-4 transition"
+      >
+        Lewati Intro →
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. VIDEO BACKGROUND LOOPING GLOBAL (HOME FULL / SUB-MENU HALF FADE)    -->
+  <!-- ===================================================================== -->
+  <div
+    id="bg-video-wrapper"
+    class="fixed inset-0 z-0 pointer-events-none transition-all duration-700 ease-out overflow-hidden"
+  >
+    <!-- Video Elemen Utama (video_2.mp4 + Canvas/Procedural Fallback animasi sinematik jika file belum ada di folder) -->
+    <video
+      id="hero-loop-video"
+      src="video_2.mp4"
+      autoplay
+      loop
+      muted
+      playsinline
+      class="w-full h-full object-cover scale-105 transition-transform duration-1000"
+      onerror="activateFallbackMotionBg()"
+    ></video>
+
+    <!-- Fallback Canvas Sinematik Looping apabila video_2.mp4 belum tersedia di direktori lokal -->
+    <canvas
+      id="fallback-motion-canvas"
+      class="hidden w-full h-full object-cover"
+    ></canvas>
+
+    <!-- Overlay gradasi untuk Home -->
+    <div id="video-home-scrim" class="absolute inset-0 video-home-overlay transition-opacity duration-500"></div>
+
+    <!-- Overlay gradasi pudar dari atas ke bawah khusus saat berada di halaman selain Home -->
+    <div
+      id="video-submenu-scrim"
+      class="hidden absolute inset-0 bg-gradient-to-b from-obsidian/20 via-obsidian/70 to-obsidian transition-opacity duration-500"
+    ></div>
+
+    <div class="absolute inset-0 film-grain opacity-60"></div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 3. TOP NAVIGATION BAR (RESPONSIVE + ADMIN TRIGGER)                    -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 w-full backdrop-blur-xl bg-obsidian/75 border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <button
+        type="button"
+        onclick="navigateTo('home')"
+        class="flex items-center gap-2.5 text-left group shrink-0"
+      >
+        <span class="w-10 h-10 rounded-xl bg-black border border-white/15 flex items-center justify-center overflow-hidden shadow-lg shadow-rose-950/50 group-hover:scale-105 transition">
+          <img
+            data-brand-logo="true"
+            src="Screenshot_20261217_122632.jpg_2.jpeg"
+            alt="Logo Hanz Edtz"
+            class="w-full h-full object-contain"
+          />
+        </span>
+        <div>
+          <span class="font-display text-xl sm:text-2xl tracking-wider text-white block leading-none">
+            HANZ EDTZ
+          </span>
+          <span class="text-[10px] font-mono text-zinc-400 tracking-widest uppercase">
+            Editing &amp; Film
+          </span>
+        </div>
+      </button>
+
+      <!-- Desktop Navigation Links -->
+      <nav aria-label="Navigasi Utama" class="hidden xl:flex items-center gap-1 overflow-x-auto py-1">
+        <button data-nav="home" onclick="navigateTo('home')" class="nav-pill px-3 py-1.5 rounded-full text-xs font-semibold transition">Home</button>
+        <button data-nav="about" onclick="navigateTo('about')" class="nav-pill px-3 py-1.5 rounded-full text-xs font-semibold transition">About Me</button>
+        <button data-nav="achievements" onclick="navigateTo('achievements')" class="nav-pill px-3 py-1.5 rounded-full text-xs font-semibold transition">Achievements</button>
+        <button data-nav="flow-edit" onclick="navigateTo('flow-edit')" class="nav-pill px-3 py-1.5 rounded-full text-xs font-semibold transition">Flow Edit</button>
+        <button data-nav="cinematography" onclick="navigateTo('cinematography')" class="nav-pill px-3 py-1.5 rounded-full text-xs font-semibold transition">Cinematography</button>
+        <button data-nav="typography" onclick="navigateTo('typography')" class="nav-pill px-3 py-1.5 rounded-full text-xs font-semibold transition">Typography</button>
+        <button data-nav="after-movie" onclick="navigateTo('after-movie')" class="nav-pill px-3 py-1.5 rounded-full text-xs font-semibold transition">After Movie</button>
+        <button data-nav="short-movie" onclick="navigateTo('short-movie')" class="nav-pill px-3 py-1.5 rounded-full text-xs font-semibold transition">Short Movie</button>
+        <button data-nav="bumper-video" onclick="navigateTo('bumper-video')" class="nav-pill px-3 py-1.5 rounded-full text-xs font-semibold transition">Bumper Video</button>
+        <button data-nav="jedag-jedug" onclick="navigateTo('jedag-jedug')" class="nav-pill px-3 py-1.5 rounded-full text-xs font-semibold transition">Jedag Jedug</button>
+        <button data-nav="contact" onclick="navigateTo('contact')" class="nav-pill px-3 py-1.5 rounded-full text-xs font-semibold transition">Contact Person</button>
+      </nav>
+
+      <!-- Right Actions: Admin Studio Button & Mobile Menu Toggle -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          onclick="openAdminPanelOrLogin()"
+          id="admin-header-btn"
+          class="px-3.5 py-2 rounded-full text-xs font-mono font-semibold border transition flex items-center gap-2 bg-white/10 hover:bg-rose-600 text-white border-white/15 hover:border-rose-500"
+        >
+          <span id="admin-status-dot" class="w-2 h-2 rounded-full bg-zinc-400"></span>
+          <span id="admin-header-label">Admin Login</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="toggleMobileMenu()"
+          aria-label="Buka Menu Navigasi"
+          class="xl:hidden p-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/10 transition"
+        >
+          <svg id="mobile-menu-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile / Tablet Dropdown Menu -->
+    <div id="mobile-nav-drawer" class="hidden xl:hidden border-t border-white/10 bg-charcoal/95 backdrop-blur-xl px-4 py-4">
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="mobile-nav-links"></div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- 4. MAIN DYNAMIC VIEWPORT                                              -->
+  <!-- ===================================================================== -->
+  <main id="main-content" class="relative z-10 min-h-[calc(100vh-4rem)]">
+    <!-- Konten halaman dirender secara dinamis oleh JavaScript dengan animasi masuk/keluar -->
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 5. FOOTER GLOBAL                                                      -->
+  <!-- ===================================================================== -->
+  <footer class="relative z-10 border-t border-white/10 bg-obsidian/90 backdrop-blur-md mt-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div>
+        <div class="font-display text-2xl tracking-wider text-white">HANZ EDTZ</div>
+        <p class="text-xs text-zinc-400 mt-1">
+          Creative Video Editor, Cinematographer &amp; Filmmaker • HDN Project
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3 text-xs font-mono">
+        <a href="https://www.instagram.com/hanz_edtz14/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 text-zinc-200 transition">
+          Instagram
+        </a>
+        <a href="https://www.tiktok.com/@hanz_edtz21" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 text-zinc-200 transition">
+          TikTok Affiliate
+        </a>
+        <a href="https://www.tiktok.com/@hanz.editz12" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/15 border border-white/10 text-zinc-200 transition">
+          TikTok Cinematography
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- 6. MODAL LOGIN ADMIN (TANPA MENAMPILKAN ATAU MEMBOCORKAN PASSWORD)      -->
+  <!-- ===================================================================== -->
+  <div
+    id="admin-login-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4"
+  >
+    <div class="w-full max-w-md rounded-3xl bg-charcoal border border-white/15 p-6 sm:p-8 shadow-2xl animate-cinematic-enter">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <span class="font-mono text-[11px] uppercase tracking-widest text-rose-400">Protected Studio</span>
+          <h2 class="font-display text-3xl tracking-wide text-white mt-0.5">LOGIN ADMIN</h2>
+        </div>
+        <button
+          type="button"
+          onclick="closeAdminLoginModal()"
+          class="p-2 rounded-xl bg-white/5 hover:bg-white/15 text-zinc-400 hover:text-white transition"
+          aria-label="Tutup modal login"
+        >
+          ✕
+        </button>
+      </div>
+
+      <form id="admin-login-form" onsubmit="handleAdminLogin(event)" class="space-y-4">
+        <div>
+          <label for="admin-password-input" class="block text-xs font-mono uppercase tracking-wider text-zinc-300 mb-2">
+            Password Admin
+          </label>
+          <input
+            id="admin-password-input"
+            type="password"
+            required
+            autocomplete="current-password"
+            placeholder="Masukkan password admin..."
+            class="w-full px-4 py-3 rounded-xl bg-obsidian border border-white/15 text-white placeholder-zinc-500 focus:outline-none focus:border-rose-500 transition font-mono text-sm"
+          />
+        </div>
+
+        <p id="admin-login-error" class="hidden text-xs font-mono text-rose-400 bg-rose-950/50 border border-rose-500/30 rounded-xl px-3.5 py-2.5">
+          Password yang dimasukkan tidak valid. Silakan coba lagi.
+        </p>
+
+        <button
+          type="submit"
+          class="w-full py-3 rounded-xl bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 text-white font-semibold text-sm shadow-lg shadow-rose-950/60 transition"
+        >
+          Masuk ke Mode Editing
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 7. MODAL PREVIEW MEDIA / VIDEO DENGAN DURASI OTOMATIS                 -->
+  <!-- ===================================================================== -->
+  <div
+    id="media-preview-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4"
+  >
+    <div class="w-full max-w-3xl rounded-3xl bg-charcoal border border-white/15 overflow-hidden shadow-2xl animate-cinematic-enter">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
+        <div>
+          <span id="preview-modal-category" class="font-mono text-[11px] uppercase tracking-widest text-rose-400"></span>
+          <h3 id="preview-modal-title" class="font-display text-2xl sm:text-3xl text-white tracking-wide mt-0.5"></h3>
+        </div>
+        <button
+          type="button"
+          onclick="closeMediaPreviewModal()"
+          class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-mono text-white transition"
+        >
+          Tutup [ESC]
+        </button>
+      </div>
+
+      <div id="preview-modal-media-container" class="bg-black flex items-center justify-center max-h-[62vh] overflow-hidden"></div>
+
+      <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-white/10">
+        <p id="preview-modal-desc" class="text-sm text-zinc-300 leading-relaxed"></p>
+        <div class="shrink-0 px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 font-mono text-xs text-sky-300">
+          Durasi: <span id="preview-modal-duration">00:00</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 8. TOAST / NOTIFICATION BANNER                                        -->
+  <!-- ===================================================================== -->
+  <div
+    id="toast-banner"
+    class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl bg-surface border border-white/15 px-4 py-3 text-xs font-medium text-white shadow-2xl"
+  ></div>
+
+  <!-- ===================================================================== -->
+  <!-- 9. JAVASCRIPT APPLICATION LOGIC & PERSISTENT ADMIN ENGINE             -->
+  <!-- ===================================================================== -->
+  <script>
+    const STORAGE_KEY_DATA = 'hanz_edtz_portfolio_data_v1';
+    const STORAGE_KEY_ADMIN_AUTH = 'hanz_edtz_admin_active_v1';
+    const ADMIN_SECRET_HASH = 'hanz_WB12';
+
+    const MENU_CATEGORIES = [
+      { id: 'home', label: 'Home' },
+      { id: 'about', label: 'About Me' },
+      { id: 'achievements', label: 'Achievements', desc: 'Video film yang juara, foto sertifikat, dan experience kepanitiaan.' },
+      { id: 'flow-edit', label: 'Flow Edit', desc: 'Kumpulan karya flow transition, speed-ramp, dan momentum visual.' },
+      { id: 'cinematography', label: 'Cinematography', desc: 'Eksplorasi pencahayaan, komposisi, pergerakan kamera, dan color grading.' },
+      { id: 'typography', label: 'Typography', desc: 'Motion typography, kinetic text, dan editorial title sequence.' },
+      { id: 'after-movie', label: 'After Movie', desc: 'Dokumentasi dan rangkuman emosional jalannya acara serta event.' },
+      { id: 'short-movie', label: 'Short Movie', desc: 'Film pendek dengan penekanan pacing naratif, emosi, dan scoring.' },
+      { id: 'bumper-video', label: 'Bumper Video', desc: 'Opening bumper singkat dan identitas visual brand.' },
+      { id: 'jedag-jedug', label: 'Jedag Jedug', desc: 'Editan beat-sync presisi, motion impact, dan transisi dinamis.' },
+      { id: 'contact', label: 'Contact Person' },
+    ];
+
+    function loadPortfolioData() {
+      const defaults = createDefaultData();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_DATA);
+        if (!raw) return defaults;
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaults,
+          ...parsed,
+          about: {
+            ...defaults.about,
+            ...(parsed.about || {}),
+            highlights: Array.isArray(parsed.about?.highlights) ? parsed.about.highlights : defaults.about.highlights,
+            modelPhotos: Array.isArray(parsed.about?.modelPhotos) && parsed.about.modelPhotos.length > 0
+              ? parsed.about.modelPhotos
+              : defaults.about.modelPhotos,
+          },
+          itemsByCategory: {
+            ...defaults.itemsByCategory,
+            ...(parsed.itemsByCategory || {}),
+          },
+          priceList: Array.isArray(parsed.priceList) && parsed.priceList.length > 0
+            ? parsed.priceList
+            : defaults.priceList,
+          contact: {
+            ...defaults.contact,
+            ...(parsed.contact || {}),
+          },
+        };
+      } catch (_) {
+        return defaults;
+      }
+    }
+
+    /**
+     * Memaksa video di halaman aktif hanya diputar saat terlihat di layar (IntersectionObserver)
+     * agar website tetap sangat ringan meski banyak video berukuran besar.
+     */
+    let activeVideoObserver = null;
+    function triggerImmediateAutoplayForActiveView() {
+      const container = document.getElementById('main-content');
+      if (!container) return;
+
+      if (activeVideoObserver) {
+        activeVideoObserver.disconnect();
+        activeVideoObserver = null;
+      }
+
+      const videos = container.querySelectorAll('video');
+      videos.forEach((vid) => {
+        vid.muted = true;
+        vid.defaultMuted = true;
+        vid.loop = true;
+        vid.playsInline = true;
+        vid.preload = 'metadata';
+        vid.setAttribute('muted', '');
+        vid.setAttribute('loop', '');
+        vid.setAttribute('playsinline', '');
+        vid.setAttribute('preload', 'metadata');
+
+        // Deteksi & sesuaikan rasio kontainer preview secara otomatis mengikuti rasio asli video
+        const applyNaturalRatio = () => {
+          if (vid.videoWidth > 0 && vid.videoHeight > 0) {
+            const box = vid.closest('[data-media-box="true"]');
+            if (box) {
+              box.style.aspectRatio = `${vid.videoWidth} / ${vid.videoHeight}`;
+              box.classList.remove('aspect-video');
+            }
+          }
+        };
+        vid.addEventListener('loadedmetadata', applyNaturalRatio, { once: true });
+        if (vid.readyState >= 1) applyNaturalRatio();
+      });
+
+      if ('IntersectionObserver' in window) {
+        activeVideoObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              const v = entry.target;
+              if (entry.isIntersecting) {
+                v.muted = true;
+                v.play().catch(() => {});
+              } else {
+                v.pause();
+              }
+            });
+          },
+          { threshold: 0.25 }
+        );
+        videos.forEach((vid) => activeVideoObserver.observe(vid));
+      } else {
+        videos.forEach((vid) => vid.play().catch(() => {}));
+      }
+    }
+
+    function savePortfolioData(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(data));
+      } catch (_) {
+        // Mengabaikan kuota penyimpanan jika file media terlalu besar pada sesi ini
+      }
+    }
+
+    let portfolioData = loadPortfolioData();
+    let currentRoute = 'home';
+    let isAdminActive = localStorage.getItem(STORAGE_KEY_ADMIN_AUTH) === 'true';
+    let adminActiveTab = 'general';
+    var fallbackCanvasRafId = null;
+
+    function dismissPreloader() {
+      const preloader = document.getElementById('intro-preloader');
+      if (!preloader || preloader.dataset.dismissed === 'true') return;
+      preloader.dataset.dismissed = 'true';
+      preloader.classList.add('preloader-wipe-out');
+      setTimeout(() => {
+        preloader.classList.add('hidden');
+      }, 820);
+    }
+
+    window.dismissPreloader = dismissPreloader;
+
+    function updateVideoBackgroundLayout(route) {
+      const wrapper = document.getElementById('bg-video-wrapper');
+      const homeScrim = document.getElementById('video-home-scrim');
+      const submenuScrim = document.getElementById('video-submenu-scrim');
+      if (!wrapper) return;
+
+      if (route === 'home') {
+        wrapper.className = 'fixed inset-0 z-0 pointer-events-none transition-all duration-700 ease-out overflow-hidden';
+        wrapper.classList.remove('video-top-fade-mask');
+        if (homeScrim) homeScrim.classList.remove('hidden');
+        if (submenuScrim) submenuScrim.classList.add('hidden');
+      } else {
+        wrapper.className = 'fixed top-16 inset-x-0 h-[52vh] z-0 pointer-events-none transition-all duration-700 ease-out overflow-hidden video-top-fade-mask';
+        if (homeScrim) homeScrim.classList.add('hidden');
+        if (submenuScrim) submenuScrim.classList.remove('hidden');
+      }
+    }
+
+    function activateFallbackMotionBg() {
+      const videoEl = document.getElementById('hero-loop-video');
+      const canvasEl = document.getElementById('fallback-motion-canvas');
+      if (!canvasEl) return;
+
+      if (videoEl) videoEl.classList.add('hidden');
+      canvasEl.classList.remove('hidden');
+
+      const ctx = canvasEl.getContext('2d');
+      if (!ctx) return;
+
+      const resizeCanvas = () => {
+        canvasEl.width = window.innerWidth || 1280;
+        canvasEl.height = window.innerHeight || 720;
+      };
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      if (fallbackCanvasRafId) cancelAnimationFrame(fallbackCanvasRafId);
+
+      const renderFrame = (timeMs) => {
+        const t = (timeMs || 0) * 0.001;
+        const w = canvasEl.width;
+        const h = canvasEl.height;
+
+        ctx.fillStyle = '#070709';
+        ctx.fillRect(0, 0, w, h);
+
+        const cx1 = w * (0.5 + Math.cos(t * 0.45) * 0.25);
+        const cy1 = h * (0.45 + Math.sin(t * 0.35) * 0.2);
+        const grad1 = ctx.createRadialGradient(cx1, cy1, 20, cx1, cy1, Math.max(w, h) * 0.55);
+        grad1.addColorStop(0, 'rgba(225, 29, 72, 0.28)');
+        grad1.addColorStop(0.55, 'rgba(56, 189, 248, 0.09)');
+        grad1.addColorStop(1, 'rgba(7, 7, 9, 0)');
+        ctx.fillStyle = grad1;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+        ctx.lineWidth = 1;
+        const barCount = 6;
+        for (let i = 0; i < barCount; i++) {
+          const y = ((t * 48 + i * (h / barCount)) % (h + 80)) - 40;
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+
+        fallbackCanvasRafId = requestAnimationFrame(renderFrame);
+      };
+
+      fallbackCanvasRafId = requestAnimationFrame(renderFrame);
+    }
+
+    function formatDuration(totalSeconds) {
+      const sec = Math.max(0, Math.round(Number(totalSeconds) || 0));
+      const mins = Math.floor(sec / 60);
+      const rem = sec % 60;
+      return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+
+    function detectVideoDurationFromFile(file) {
+      return new Promise((resolve) => {
+        try {
+          const url = URL.createObjectURL(file);
+          const tempVideo = document.createElement('video');
+          tempVideo.preload = 'metadata';
+          tempVideo.onloadedmetadata = () => {
+            const dur = Number.isFinite(tempVideo.duration) ? Math.round(tempVideo.duration) : 0;
+            URL.revokeObjectURL(url);
+            resolve(dur);
+          };
+          tempVideo.onerror = () => {
+            URL.revokeObjectURL(url);
+            resolve(0);
+          };
+          tempVideo.src = url;
+        } catch (_) {
+          resolve(0);
+        }
+      });
+    }
+
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = (err) => reject(err);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    let toastTimeoutId = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast-banner');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      if (toastTimeoutId) clearTimeout(toastTimeoutId);
+      toastTimeoutId = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+
+    function applyBrandLogoToUI() {
+      const src = portfolioData.logoSrc || 'Screenshot_20261217_122632.jpg_2.jpeg';
+      document.querySelectorAll('img[data-brand-logo="true"]').forEach((img) => {
+        img.src = src;
+      });
+    }
+
+    /**
+     * Data Default Awal Portofolio Hanz Edtz
+     */
+    function createDefaultData() {
+      return {
+        brandName: 'Hanz Edtz',
+        heroTagline: 'Cinematic Video Editing • Cinematography • Film & Visual Storytelling',
+        heroSubtext: 'Merangkai ritme visual, emosi cerita, dan presisi frame untuk setiap karya.',
+        backgroundVideoSrc: 'video_2.mp4',
+
+        // Daftar harga kategori editing (muncul saat scroll ke bawah di Home)
+        priceList: [
+          {
+            id: 'p-flow',
+            category: 'Flow Edit',
+            price: 'Mulai Rp 75.000',
+            durationEstimate: '15 – 45 detik',
+            features: ['Smooth speed-ramp & flow transition', 'Color grading sinematik', 'Sync sound design & beat'],
+            popular: false,
+          },
+          {
+            id: 'p-cinem',
+            category: 'Cinematography & After Movie',
+            price: 'Mulai Rp 250.000',
+            durationEstimate: '1 – 4 menit',
+            features: ['Shoot + Edit / Full Post-Production', 'Cinematic color grade & soundscape', 'Revisi terjadwal & format 1080p/4K'],
+            popular: true,
+          },
+          {
+            id: 'p-typo-bumper',
+            category: 'Typography & Bumper Video',
+            price: 'Mulai Rp 65.000',
+            durationEstimate: '5 – 30 detik',
+            features: ['Motion typography & kinetic text', 'Identitas brand / opening bumper', 'Latar transparan / custom background'],
+            popular: false,
+          },
+          {
+            id: 'p-jj-short',
+            category: 'Jedag Jedug & Short Movie',
+            price: 'Custom / Mulai Rp 50.000',
+            durationEstimate: 'Menyesuaikan proyek',
+            features: ['Jedag jedug beat-sync presisi', 'Short movie editing, cut & scoring', 'Konsultasi konsep & durasi fleksibel'],
+            popular: false,
+          },
+        ],
+
+        // About Me: Perkenalan & slot foto model siap input admin
+        about: {
+          introTitle: 'Halo, Saya Hanz (Hanz Edtz)',
+          introBio:
+            'Saya adalah kreator visual, video editor, dan sinematografer di balik brand Hanz Edtz / HDN Project. Berfokus pada penyampaian cerita lewat ritme potongan gambar, permainan cahaya, tipografi gerak, serta produksi film pendek dan after movie.',
+          highlights: [
+            'Spesialis Flow Edit, Cinematography, Typography & Short Movie',
+            'Berpengalaman dalam produksi film kompetisi, event & kepanitiaan',
+            'Durasi karya fleksibel dan menyesuaikan kebutuhan cerita maupun platform',
+          ],
+          modelPhotos: [
+            {
+              id: 'model-1',
+              label: 'Foto Model 01',
+              caption: 'Portrait Studio / Behind The Scene',
+              mediaUrl: '',
+              mediaType: 'image',
+            },
+            {
+              id: 'model-2',
+              label: 'Foto Model 02',
+              caption: 'Cinematography Set & Director Look',
+              mediaUrl: '',
+              mediaType: 'image',
+            },
+            {
+              id: 'model-3',
+              label: 'Foto Model 03',
+              caption: 'Editorial / Outdoor Session',
+              mediaUrl: '',
+              mediaType: 'image',
+            },
+            {
+              id: 'model-4',
+              label: 'Foto Model 04',
+              caption: 'Editing Room & Production Session',
+              mediaUrl: '',
+              mediaType: 'image',
+            },
+          ],
+        },
+
+        // Item preview per kategori (setiap item memiliki durasi yang otomatis menyesuaikan durasi file video yang diupload)
+        itemsByCategory: {
+          achievements: [
+            {
+              id: 'ach-1',
+              title: 'Juara Film — Produksi & Penyutradaraan (Reel 01)',
+              categoryTag: 'Juara Film',
+              description: 'Pencapaian penghargaan kompetisi film berkat kekuatan alur cerita, sinematografi, dan ritme editing.',
+              durationSec: 142,
+              mediaUrl: '',
+              mediaType: 'video',
+            },
+            {
+              id: 'ach-1b',
+              title: 'Juara Film — Highlight & Behind The Scene (Reel 02)',
+              categoryTag: 'Juara Film',
+              description: 'Cuplikan proses produksi dan adegan unggulan film juara dengan ritme editing sinematik.',
+              durationSec: 94,
+              mediaUrl: '',
+              mediaType: 'video',
+            },
+            {
+              id: 'ach-2',
+              title: 'Sertifikat Kompetisi & Workshop Film',
+              categoryTag: 'Sertifikat',
+              description: 'Dokumentasi sertifikat resmi kejuaraan perfilman, editing, dan pelatihan sinematografi.',
+              durationSec: 0,
+              mediaUrl: '',
+              mediaType: 'image',
+            },
+            {
+              id: 'ach-3',
+              title: 'Pengalaman Kepanitiaan Event & Media',
+              categoryTag: 'Kepanitiaan',
+              description: 'Tim publikasi, dokumentasi, dan visual kreatif dalam berbagai kepanitiaan acara serta kompetisi.',
+              durationSec: 68,
+              mediaUrl: '',
+              mediaType: 'video',
+            },
+          ],
+          'flow-edit': [
+            {
+              id: 'flow-1',
+              title: 'Seamless Flow Sequence #01',
+              categoryTag: 'Flow Edit',
+              description: 'Transisi aliran gerak antar frame dengan momentum halus dan accent suara tajam.',
+              durationSec: 24,
+              mediaUrl: '',
+              mediaType: 'video',
+            },
+            {
+              id: 'flow-2',
+              title: 'Speed-Ramp Flow Sequence #02',
+              categoryTag: 'Flow Edit',
+              description: 'Eksperimen aliran transisi cepat-lambat dan momentum visual berkesinambungan.',
+              durationSec: 31,
+              mediaUrl: '',
+              mediaType: 'video',
+            },
+          ],
+          cinematography: [
+            {
+              id: 'cin-1',
+              title: 'Night & Light Frame Study #01',
+              categoryTag: 'Cinematography',
+              description: 'Eksplorasi pencahayaan kontras, komposisi ruang, dan nuansa warna sinematik.',
+              durationSec: 56,
+              mediaUrl: '',
+              mediaType: 'video',
+            },
+            {
+              id: 'cin-2',
+              title: 'Golden Hour & Motion Study #02',
+              categoryTag: 'Cinematography',
+              description: 'Pengambilan gambar bergerak dengan depth of field halus dan color grading sinematik.',
+              durationSec: 47,
+              mediaUrl: '',
+              mediaType: 'video',
+            },
+          ],
+          typography: [
+            {
+              id: 'typo-1',
+              title: 'Kinetic Title & Editorial Type #01',
+              categoryTag: 'Typography',
+              description: 'Permainan tipografi bergerak yang menyatu dengan irama dan atmosfer visual.',
+              durationSec: 19,
+              mediaUrl: '',
+              mediaType: 'video',
+            },
+            {
+              id: 'typo-2',
+              title: 'Dynamic Text Motion #02',
+              categoryTag: 'Typography',
+              description: 'Tipografi kinetik dengan easing presisi dan sinkronisasi efek visual.',
+              durationSec: 22,
+              mediaUrl: '',
+              mediaType: 'video',
+            },
+          ],
+          'after-movie': [
+            {
+              id: 'am-1',
+              title: 'Official After Movie Recap #01',
+              categoryTag: 'After Movie',
+              description: 'Rangkuman emosional jalannya acara dari persiapan hingga penutupan.',
+              durationSec: 115,
+              mediaUrl: '',
+              mediaType: 'video',
+            },
+            {
+              id: 'am-2',
+              title: 'Event Highlight & Crowd Energy #02',
+              categoryTag: 'After Movie',
+              description: 'Dokumentasi momen puncak, sorak sorai penonton, dan atmosfer acara.',
+              durationSec: 86,
+              mediaUrl: '',
+              mediaType: 'video',
+            },
+          ],
+          'short-movie': [
+            {
+              id: 'sm-1',
+              title: 'Short Movie Cut & Story #01',
+              categoryTag: 'Short Movie',
+              description: 'Film pendek dengan penekanan pacing naratif, emosi karakter, dan scoring.',
+              durationSec: 245,
+              mediaUrl: '',
+              mediaType: 'video',
+            },
+            {
+              id: 'sm-2',
+              title: 'Short Movie Director Cut / Teaser #02',
+              categoryTag: 'Short Movie',
+              description: 'Cuplikan naratif tambahan dengan komposisi sinematik dan atmosfer dramatis.',
+              durationSec: 128,
+              mediaUrl: '',
+              mediaType: 'video',
+            },
+          ],
+          'bumper-video': [
+            {
+              id: 'bmp-1',
+              title: 'HDN Brand Bumper Ident #01',
+              categoryTag: 'Bumper Video',
+              description: 'Bumper singkat berkarakter kuat untuk pembuka konten maupun identitas brand.',
+              durationSec: 8,
+              mediaUrl: '',
+              mediaType: 'video',
+            },
+            {
+              id: 'bmp-2',
+              title: 'Opening Bumper Variation #02',
+              categoryTag: 'Bumper Video',
+              description: 'Variasi bumper pembuka cepat dengan transisi tegas dan identitas visual tajam.',
+              durationSec: 6,
+              mediaUrl: '',
+              mediaType: 'video',
+            },
+          ],
+          'jedag-jedug': [
+            {
+              id: 'jj-1',
+              title: 'Beat Sync & Impact Edit #01',
+              categoryTag: 'Jedag Jedug',
+              description: 'Kombinasi cut tepat beat, motion impact, dan transisi dinamis.',
+              durationSec: 16,
+              mediaUrl: '',
+              mediaType: 'video',
+            },
+            {
+              id: 'jj-2',
+              title: 'Bass Drop & Masking Sequence #02',
+              categoryTag: 'Jedag Jedug',
+              description: 'Rangkaian transisi beat-sync cepat dan masking berenergi tinggi.',
+              durationSec: 18,
+              mediaUrl: '',
+              mediaType: 'video',
+            },
+          ],
+        },
+
+        // Informasi Kontak Resmi Hanz Edtz
+        contact: {
+          instagram: 'https://www.instagram.com/hanz_edtz14/',
+          tiktokAffiliate: 'https://www.tiktok.com/@hanz_edtz21',
+          tiktokCinematography: 'https://www.tiktok.com/@hanz.editz12',
+          email: 'ahmadfarhanali04@gmail.com',
+          whatsapp: '083870970154',
+        },
+      };
+    }
+
+    /**
+     * Memaksa seluruh elemen <video> di dalam halaman aktif langsung auto-play secara otomatis
+     * tanpa perlu diklik oleh pengunjung (menggunakan muted default agar tidak diblokir browser).
+     */
+    function triggerImmediateAutoplayForActiveView() {
+      const container = document.getElementById('main-content');
+      if (!container) return;
+
+      const videos = container.querySelectorAll('video');
+      videos.forEach((vid) => {
+        vid.muted = true;
+        vid.defaultMuted = true;
+        vid.autoplay = true;
+        vid.loop = true;
+        vid.playsInline = true;
+        vid.setAttribute('muted', '');
+        vid.setAttribute('autoplay', '');
+        vid.setAttribute('loop', '');
+        vid.setAttribute('playsinline', '');
+
+        const attemptPlay = () => {
+          const playPromise = vid.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(() => {
+              // Retry otomatis saat metadata atau data siap dimuat
+            });
+          }
+        };
+
+        vid.addEventListener('loadedmetadata', attemptPlay, { once: true });
+        vid.addEventListener('canplay', attemptPlay, { once: true });
+        attemptPlay();
+      });
+    }
+
+    /**
+     * Toggle mute/unmute suara pada kartu video tanpa memicu buka modal preview
+     */
+    function toggleCardVideoSound(event, videoId, btnEl) {
+      event.stopPropagation();
+      const vid = document.getElementById(videoId);
+      if (!vid) return;
+      vid.muted = !vid.muted;
+      if (!vid.muted) {
+        vid.play().catch(() => {});
+      }
+      if (btnEl) {
+        btnEl.textContent = vid.muted ? '🔇 Mute' : '🔊 Suara';
+      }
+    }
+
+    /**
+     * Navigasi antar menu dengan animasi transisi keluar/masuk sinematik
+     */
+    function navigateTo(route, scrollToPrice = false) {
+      const validRoute = MENU_CATEGORIES.some((m) => m.id === route) ? route : 'home';
+      const mainEl = document.getElementById('main-content');
+
+      // Tutup menu mobile jika terbuka
+      const drawer = document.getElementById('mobile-nav-drawer');
+      if (drawer && !drawer.classList.contains('hidden')) {
+        drawer.classList.add('hidden');
+      }
+
+      // Animasi keluar singkat sebelum merender halaman baru
+      mainEl.classList.remove('animate-cinematic-enter');
+      mainEl.classList.add('animate-cinematic-exit');
+
+      setTimeout(() => {
+        currentRoute = validRoute;
+        updateActiveNavUI();
+        updateVideoBackgroundLayout(validRoute);
+        renderCurrentRoute();
+        triggerImmediateAutoplayForActiveView();
+
+        mainEl.classList.remove('animate-cinematic-exit');
+        void mainEl.offsetWidth; // trigger reflow untuk animasi masuk
+        mainEl.classList.add('animate-cinematic-enter');
+
+        // Pastikan autoplay tetap berjalan setelah transisi masuk
+        requestAnimationFrame(() => triggerImmediateAutoplayForActiveView());
+        setTimeout(() => triggerImmediateAutoplayForActiveView(), 260);
+
+        if (validRoute === 'home' && scrollToPrice) {
+          const priceSection = document.getElementById('home-price-list');
+          if (priceSection) {
+            priceSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+          }
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 220);
+    }
+
+    function updateActiveNavUI() {
+      document.querySelectorAll('.nav-pill').forEach((btn) => {
+        const isActive = btn.getAttribute('data-nav') === currentRoute;
+        btn.className = isActive
+          ? 'nav-pill px-3 py-1.5 rounded-full text-xs font-semibold transition bg-rose-600 text-white shadow-md shadow-rose-950/60'
+          : 'nav-pill px-3 py-1.5 rounded-full text-xs font-semibold transition text-zinc-300 hover:text-white hover:bg-white/10';
+      });
+      renderMobileNavLinks();
+      updateAdminHeaderButton();
+    }
+
+    function renderMobileNavLinks() {
+      const container = document.getElementById('mobile-nav-links');
+      if (!container) return;
+      container.innerHTML = MENU_CATEGORIES.map((menu) => {
+        const active = menu.id === currentRoute;
+        return `
+          <button
+            type="button"
+            onclick="navigateTo('${menu.id}')"
+            class="px-3 py-2.5 rounded-xl text-xs font-semibold text-left transition ${
+              active ? 'bg-rose-600 text-white' : 'bg-white/5 hover:bg-white/10 text-zinc-200'
+            }"
+          >
+            ${menu.label}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleMobileMenu() {
+      const drawer = document.getElementById('mobile-nav-drawer');
+      drawer.classList.toggle('hidden');
+    }
+
+    function updateAdminHeaderButton() {
+      const dot = document.getElementById('admin-status-dot');
+      const label = document.getElementById('admin-header-label');
+      if (!dot || !label) return;
+      if (isAdminActive) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        label.textContent = 'Admin Aktif (Edit)';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-zinc-400';
+        label.textContent = 'Admin Login';
+      }
+    }
+
+    /**
+     * Render Halaman Sesuai Route Aktif
+     */
+    function renderCurrentRoute() {
+      const mainEl = document.getElementById('main-content');
+      if (currentRoute === 'home') {
+        mainEl.innerHTML = renderHomePage();
+      } else if (currentRoute === 'about') {
+        mainEl.innerHTML = renderAboutPage();
+      } else if (currentRoute === 'contact') {
+        mainEl.innerHTML = renderContactPage();
+      } else {
+        mainEl.innerHTML = renderCategoryPage(currentRoute);
+      }
+    }
+
+    /**
+     * Halaman HOME: Full Video Looping + Brand 'Hanz Edtz' + Quick Categories + Price List saat di-scroll
+     */
+    function renderHomePage() {
+      const editingMenus = MENU_CATEGORIES.filter((m) => !['home', 'about', 'contact'].includes(m.id));
+
+      return `
+        <!-- Hero Section di atas latar video looping -->
+        <section class="relative min-h-[88vh] flex flex-col items-center justify-center text-center px-4 sm:px-6 lg:px-8 pt-8 pb-16">
+          <div class="max-w-4xl mx-auto">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs font-mono text-rose-300 mb-6 animate-float-pulse">
+              <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+              <span>HDN PROJECT • LOOPING VISUAL SHOWCASE</span>
+            </div>
+
+            <h1 class="font-display text-6xl sm:text-8xl md:text-9xl tracking-wider text-white drop-shadow-[0_10px_35px_rgba(0,0,0,0.85)] leading-none">
+              ${escapeHtml(portfolioData.brandName || 'Hanz Edtz')}
+            </h1>
+
+            <p class="mt-4 font-mono text-xs sm:text-sm md:text-base tracking-widest uppercase text-rose-300">
+              ${escapeHtml(portfolioData.heroTagline)}
+            </p>
+
+            <p class="mt-4 max-w-2xl mx-auto text-sm sm:text-base text-zinc-200/90 leading-relaxed">
+              ${escapeHtml(portfolioData.heroSubtext)}
+            </p>
+
+            <div class="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+              <button
+                type="button"
+                onclick="navigateTo('achievements')"
+                class="px-6 py-3 rounded-full bg-rose-600 hover:bg-rose-500 text-white font-semibold text-sm shadow-lg shadow-rose-950/60 transition transform hover:-translate-y-0.5"
+              >
+                Lihat Achievements &amp; Karya
+              </button>
+              <button
+                type="button"
+                onclick="scrollToSection('home-price-list')"
+                class="px-6 py-3 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-white font-semibold text-sm transition transform hover:-translate-y-0.5"
+              >
+                Cek Price List ↓
+              </button>
+            </div>
+          </div>
+
+          <!-- Shortcut kategori editing cepat -->
+          <div class="mt-14 w-full max-w-6xl">
+            <p class="text-[11px] font-mono uppercase tracking-[0.25em] text-zinc-400 mb-4">
+              Kategori Editing &amp; Karya
+            </p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
+              ${editingMenus.map((cat) => `
+                <button
+                  type="button"
+                  onclick="navigateTo('${cat.id}')"
+                  class="group px-3 py-3 rounded-2xl bg-charcoal/80 hover:bg-rose-600/20 backdrop-blur-md border border-white/10 hover:border-rose-500/50 text-center transition"
+                >
+                  <span class="block text-xs font-semibold text-zinc-100 group-hover:text-white">${cat.label}</span>
+                  <span class="block text-[10px] font-mono text-zinc-400 group-hover:text-rose-300 mt-0.5">
+                    ${(portfolioData.itemsByCategory[cat.id] || []).length} preview
+                  </span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+
+        <!-- Section PRICE LIST di bawah Home saat di-scroll -->
+        <section id="home-price-list" class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+          <div class="rounded-3xl bg-charcoal/90 backdrop-blur-xl border border-white/10 p-6 sm:p-10 shadow-2xl">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+              <div>
+                <span class="font-mono text-xs uppercase tracking-[0.25em] text-rose-400">Rate Card &amp; Paket</span>
+                <h2 class="font-display text-4xl sm:text-6xl tracking-wide text-white mt-1">
+                  PRICE LIST EDITING
+                </h2>
+                <p class="text-sm text-zinc-400 mt-2 max-w-2xl">
+                  Daftar harga paket editing kategori Hanz Edtz. Tarif dapat disesuaikan sesuai tingkat kerumitan efek, durasi, dan kebutuhan proyek.
+                </p>
+              </div>
+              <button
+                type="button"
+                onclick="navigateTo('contact')"
+                class="self-start md:self-auto px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-mono text-white transition"
+              >
+                Diskusi Proyek Custom →
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+              ${portfolioData.priceList.map((pkg) => `
+                <div class="relative rounded-2xl p-6 flex flex-col justify-between transition transform hover:-translate-y-1 ${
+                  pkg.popular
+                    ? 'bg-gradient-to-b from-rose-950/60 to-surface border-2 border-rose-500/60 shadow-xl shadow-rose-950/30'
+                    : 'bg-surface/90 border border-white/10 hover:border-white/25'
+                }">
+                  ${pkg.popular ? `
+                    <span class="inline-block self-start px-2.5 py-1 rounded-full bg-rose-600 text-[10px] font-mono uppercase tracking-wider text-white mb-3">
+                      Favorit Klien
+                    </span>
+                  ` : ''}
+
+                  <div>
+                    <h3 class="font-display text-2xl tracking-wide text-white">${escapeHtml(pkg.category)}</h3>
+                    <div class="mt-2 font-mono text-xl font-bold text-rose-400">${escapeHtml(pkg.price)}</div>
+                    <div class="mt-1 text-xs font-mono text-zinc-400">Durasi: ${escapeHtml(pkg.durationEstimate)}</div>
+
+                    <ul class="mt-5 space-y-2.5 text-xs text-zinc-300">
+                      ${(pkg.features || []).map((feat) => `
+                        <li class="flex items-start gap-2">
+                          <span class="text-rose-400 font-bold">✓</span>
+                          <span>${escapeHtml(feat)}</span>
+                        </li>
+                      `).join('')}
+                    </ul>
+                  </div>
+
+                  <button
+                    type="button"
+                    onclick="navigateTo('contact')"
+                    class="mt-6 w-full py-2.5 rounded-xl text-xs font-mono font-semibold uppercase tracking-wider transition ${
+                      pkg.popular
+                        ? 'bg-rose-600 hover:bg-rose-500 text-white'
+                        : 'bg-white/10 hover:bg-white/20 text-white'
+                    }"
+                  >
+                    Pesan Kategori Ini
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    /**
+     * Halaman ABOUT ME: Perkenalan + Layout Slot Foto Model yang siap diisi/dideteksi Admin
+     */
+    function renderAboutPage() {
+      const about = portfolioData.about;
+      return `
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16">
+          <div class="rounded-3xl bg-charcoal/85 backdrop-blur-xl border border-white/10 p-6 sm:p-10 shadow-2xl">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-white/10 pb-8">
+              <div class="max-w-3xl">
+                <span class="font-mono text-xs uppercase tracking-[0.25em] text-rose-400">Introduction &amp; Profile</span>
+                <h1 class="font-display text-4xl sm:text-6xl tracking-wide text-white mt-1">
+                  ${escapeHtml(about.introTitle)}
+                </h1>
+                <p class="mt-4 text-sm sm:text-base text-zinc-300 leading-relaxed">
+                  ${escapeHtml(about.introBio)}
+                </p>
+              </div>
+
+              <div class="shrink-0 flex flex-wrap gap-3">
+                ${isAdminActive ? `
+                  <button
+                    type="button"
+                    onclick="openAdminPanelOrLogin('about')"
+                    class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-mono font-semibold transition"
+                  >
+                    + Edit About &amp; Foto Model
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- Poin Highlight Introduction -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
+              ${(about.highlights || []).map((item, idx) => `
+                <div class="rounded-2xl bg-surface/90 border border-white/10 p-5">
+                  <span class="font-mono text-xs text-rose-400">0${idx + 1} / PROFILE</span>
+                  <p class="mt-2 text-sm text-zinc-200 font-medium">${escapeHtml(item)}</p>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Layout Slot Foto Model (Mudah dideteksi & diinput Admin) -->
+            <div class="mt-12">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                <div>
+                  <h2 class="font-display text-3xl sm:text-4xl tracking-wide text-white">FOTO MODEL HANZ</h2>
+                  <p class="text-xs sm:text-sm text-zinc-400">
+                    Koleksi potret model &amp; sesi dokumentasi Hanz Edtz.
+                  </p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                ${about.modelPhotos.map((slot, index) => `
+                  <div
+                    data-model-slot="${escapeHtml(slot.id)}"
+                    class="group rounded-2xl bg-surface/95 border border-white/10 hover:border-rose-500/40 overflow-hidden flex flex-col justify-between transition"
+                  >
+                    <div class="aspect-[3/4] w-full bg-obsidian relative flex items-center justify-center overflow-hidden">
+                      ${renderMediaElement(slot.mediaUrl, slot.mediaType, slot.label)}
+                      ${!slot.mediaUrl ? `
+                        <div class="p-5 text-center">
+                          <div class="w-12 h-12 mx-auto rounded-2xl bg-white/5 border border-dashed border-white/20 flex items-center justify-center font-mono text-xs text-zinc-400">
+                            M0${index + 1}
+                          </div>
+                          <p class="mt-3 font-mono text-xs text-zinc-300">${escapeHtml(slot.label)}</p>
+                          <p class="mt-1 text-[11px] text-zinc-500">Slot Foto Model</p>
+                        </div>
+                      ` : ''}
+                    </div>
+                    <div class="p-4 border-t border-white/10">
+                      <div class="font-mono text-[11px] text-rose-400 uppercase">${escapeHtml(slot.label)}</div>
+                      <div class="text-sm font-medium text-white mt-0.5">${escapeHtml(slot.caption || 'Model Portrait')}</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Halaman Kategori / Achievements & Seluruh Menu Editing dengan Durasi Dinamis
+     */
+    function renderCategoryPage(categoryId) {
+      const meta = MENU_CATEGORIES.find((m) => m.id === categoryId) || MENU_CATEGORIES[2];
+      const items = portfolioData.itemsByCategory[categoryId] || [];
+
+      return `
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16">
+          <div class="rounded-3xl bg-charcoal/85 backdrop-blur-xl border border-white/10 p-6 sm:p-10 shadow-2xl">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-white/10 pb-7">
+              <div>
+                <span class="font-mono text-xs uppercase tracking-[0.25em] text-rose-400">Portfolio Showcase</span>
+                <h1 class="font-display text-4xl sm:text-6xl tracking-wide text-white mt-1">
+                  ${escapeHtml(meta.label)}
+                </h1>
+                <p class="mt-2 text-sm text-zinc-300 max-w-2xl">
+                  ${escapeHtml(meta.desc || '')}
+                </p>
+              </div>
+
+              ${isAdminActive ? `
+                <button
+                  type="button"
+                  onclick="openAdminPanelOrLogin('${categoryId}')"
+                  class="self-start md:self-auto px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-mono font-semibold transition shrink-0"
+                >
+                  + Tambah / Edit ${escapeHtml(meta.label)}
+                </button>
+              ` : ''}
+            </div>
+
+            ${items.length === 0 ? `
+              <div class="py-16 text-center">
+                <p class="font-mono text-sm text-zinc-400">Belum ada preview karya pada kategori ${escapeHtml(meta.label)}.</p>
+                ${isAdminActive ? `
+                  <button
+                    type="button"
+                    onclick="openAdminPanelOrLogin('${categoryId}')"
+                    class="mt-4 px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-mono text-white transition"
+                  >
+                    Upload Preview Pertama
+                  </button>
+                ` : ''}
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
+                ${items.map((item) => {
+                  const durationLabel = item.mediaType === 'image' && (!item.durationSec || item.durationSec === 0)
+                    ? 'Foto / Sertifikat'
+                    : formatDuration(item.durationSec);
+
+                  return `
+                    <article
+                      onclick="openMediaPreviewModal('${categoryId}', '${escapeHtml(item.id)}')"
+                      class="group cursor-pointer rounded-2xl bg-surface/95 border border-white/10 hover:border-rose-500/50 overflow-hidden flex flex-col justify-between transition transform hover:-translate-y-1 shadow-lg"
+                    >
+                      <div>
+                        <div
+                          data-media-box="true"
+                          style="aspect-ratio: ${escapeHtml(item.aspectRatio || (item.mediaType === 'image' ? '4 / 3' : '16 / 9'))};"
+                          class="w-full max-h-[520px] bg-obsidian relative overflow-hidden flex items-center justify-center"
+                        >
+                          ${renderMediaElement(item.mediaUrl, item.mediaType, item.title, `card-vid-${escapeHtml(item.id)}`)}
+                          ${!item.mediaUrl ? `
+                            <div class="p-4 text-center">
+                              <span class="inline-block px-2.5 py-1 rounded-md bg-white/5 border border-white/10 font-mono text-[11px] text-zinc-300">
+                                ${item.mediaType === 'image' ? 'FOTO / DOKUMEN' : 'VIDEO PREVIEW (AUTO-PLAY)'}
+                              </span>
+                              <p class="mt-2 text-xs text-zinc-500">Preview karya ${escapeHtml(meta.label)}</p>
+                            </div>
+                          ` : ''}
+
+                          ${item.mediaUrl && item.mediaType === 'video' ? `
+                            <button
+                              type="button"
+                              onclick="toggleCardVideoSound(event, 'card-vid-${escapeHtml(item.id)}', this)"
+                              class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-lg bg-black/75 hover:bg-black/95 backdrop-blur-md border border-white/15 font-mono text-[10px] text-zinc-100 transition"
+                            >
+                              🔇 Mute
+                            </button>
+                          ` : ''}
+
+                          <!-- Badge Durasi Otomatis -->
+                          <span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-lg bg-black/80 backdrop-blur-md border border-white/15 font-mono text-[11px] text-sky-300">
+                            ${escapeHtml(durationLabel)}
+                          </span>
+                        </div>
+
+                        <div class="p-5">
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full bg-rose-600/20 border border-rose-500/30 font-mono text-[10px] text-rose-300 uppercase">
+                              ${escapeHtml(item.categoryTag || meta.label)}
+                            </span>
+                            <span class="font-mono text-[11px] text-zinc-400 group-hover:text-white transition">
+                              Buka Preview →
+                            </span>
+                          </div>
+
+                          <h2 class="font-display text-2xl tracking-wide text-white mt-3 group-hover:text-rose-300 transition">
+                            ${escapeHtml(item.title)}
+                          </h2>
+                          <p class="mt-1.5 text-xs sm:text-sm text-zinc-400 leading-relaxed line-clamp-3">
+                            ${escapeHtml(item.description)}
+                          </p>
+                        </div>
+                      </div>
+                    </article>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Halaman CONTACT PERSON (Rapih, tanpa kata 'menyusul', lengkap dengan IG, 2 TikTok, Email & WA)
+     */
+    function renderContactPage() {
+      const c = portfolioData.contact;
+      const cleanWa = String(c.whatsapp || '').replace(/\D/g, '').replace(/^0/, '62');
+
+      return `
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16">
+          <div class="rounded-3xl bg-charcoal/85 backdrop-blur-xl border border-white/10 p-6 sm:p-10 shadow-2xl">
+            <span class="font-mono text-xs uppercase tracking-[0.25em] text-rose-400">Direct Channels</span>
+            <h1 class="font-display text-4xl sm:text-6xl tracking-wide text-white mt-1">
+              CONTACT PERSON
+            </h1>
+            <p class="mt-2 text-sm text-zinc-300 max-w-2xl">
+              Hubungi Hanz Edtz secara langsung untuk kebutuhan editing video, sinematografi, produksi film, maupun kolaborasi konten.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8">
+              <!-- Instagram -->
+              <a
+                href="${escapeHtml(c.instagram)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="p-5 rounded-2xl bg-surface/95 hover:bg-surface border border-white/10 hover:border-rose-500/50 transition flex items-center justify-between group"
+              >
+                <div>
+                  <span class="font-mono text-[11px] text-rose-400 uppercase">Instagram</span>
+                  <div class="text-sm sm:text-base font-semibold text-white mt-0.5">@hanz_edtz14</div>
+                  <div class="text-xs font-mono text-zinc-400 truncate max-w-[240px]">${escapeHtml(c.instagram)}</div>
+                </div>
+                <span class="text-zinc-400 group-hover:text-white font-mono text-sm">↗</span>
+              </a>
+
+              <!-- TikTok Affiliate -->
+              <a
+                href="${escapeHtml(c.tiktokAffiliate)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="p-5 rounded-2xl bg-surface/95 hover:bg-surface border border-white/10 hover:border-sky-500/50 transition flex items-center justify-between group"
+              >
+                <div>
+                  <span class="font-mono text-[11px] text-sky-400 uppercase">TikTok Affiliate</span>
+                  <div class="text-sm sm:text-base font-semibold text-white mt-0.5">@hanz_edtz21</div>
+                  <div class="text-xs font-mono text-zinc-400 truncate max-w-[240px]">${escapeHtml(c.tiktokAffiliate)}</div>
+                </div>
+                <span class="text-zinc-400 group-hover:text-white font-mono text-sm">↗</span>
+              </a>
+
+              <!-- TikTok Cinematography -->
+              <a
+                href="${escapeHtml(c.tiktokCinematography)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="p-5 rounded-2xl bg-surface/95 hover:bg-surface border border-white/10 hover:border-sky-500/50 transition flex items-center justify-between group"
+              >
+                <div>
+                  <span class="font-mono text-[11px] text-sky-400 uppercase">TikTok Cinematography</span>
+                  <div class="text-sm sm:text-base font-semibold text-white mt-0.5">@hanz.editz12</div>
+                  <div class="text-xs font-mono text-zinc-400 truncate max-w-[240px]">${escapeHtml(c.tiktokCinematography)}</div>
+                </div>
+                <span class="text-zinc-400 group-hover:text-white font-mono text-sm">↗</span>
+              </a>
+
+              <!-- Email -->
+              <div class="p-5 rounded-2xl bg-surface/95 border border-white/10 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <span class="font-mono text-[11px] text-rose-400 uppercase">Email</span>
+                  <div class="text-sm sm:text-base font-semibold text-white mt-0.5 truncate">${escapeHtml(c.email)}</div>
+                </div>
+                <button
+                  type="button"
+                  onclick="copyTextToClipboard('${escapeHtml(c.email)}', 'Email disalin ke clipboard!')"
+                  class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-mono text-white shrink-0 transition"
+                >
+                  Salin
+                </button>
+              </div>
+            </div>
+
+            <!-- Nomor WhatsApp Langsung -->
+            <div class="mt-5 p-6 rounded-2xl bg-gradient-to-r from-emerald-950/50 via-surface to-surface border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <span class="font-mono text-[11px] text-emerald-400 uppercase">WhatsApp Fast Response</span>
+                <div class="font-mono text-xl sm:text-2xl font-bold text-white mt-1">${escapeHtml(c.whatsapp)}</div>
+              </div>
+              <div class="flex flex-wrap gap-2.5">
+                <a
+                  href="https://wa.me/${cleanWa}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-semibold transition"
+                >
+                  Chat via WhatsApp ↗
+                </a>
+                <button
+                  type="button"
+                  onclick="copyTextToClipboard('${escapeHtml(c.whatsapp)}', 'Nomor WhatsApp disalin!')"
+                  class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-mono text-white transition"
+                >
+                  Salin No WA
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Helper Render Media (Video Autoplay / Gambar)
+     */
+    function renderMediaElement(url, type, altText, domId = '') {
+      if (!url) return '';
+      if (type === 'video') {
+        const idAttr = domId ? `id="${escapeHtml(domId)}"` : '';
+        return `<video ${idAttr} src="${escapeHtml(url)}" class="w-full h-full object-contain bg-black" preload="metadata" muted loop playsinline onloadedmetadata="syncCardAspectRatio(this)"></video>`;
+      }
+      return `<img src="${escapeHtml(url)}" alt="${escapeHtml(altText || 'Media')}" class="w-full h-full object-contain bg-black" onload="syncCardImageAspectRatio(this)" />`;
+    }
+
+    function syncCardAspectRatio(videoEl) {
+      if (!videoEl || !videoEl.videoWidth || !videoEl.videoHeight) return;
+      const box = videoEl.closest('[data-media-box="true"]');
+      if (box) {
+        box.style.aspectRatio = `${videoEl.videoWidth} / ${videoEl.videoHeight}`;
+      }
+    }
+
+    function syncCardImageAspectRatio(imgEl) {
+      if (!imgEl || !imgEl.naturalWidth || !imgEl.naturalHeight) return;
+      const box = imgEl.closest('[data-media-box="true"]');
+      if (box) {
+        box.style.aspectRatio = `${imgEl.naturalWidth} / ${imgEl.naturalHeight}`;
+      }
+    }
+
+    function openMediaPreviewModal(categoryId, itemId) {
+      const list = portfolioData.itemsByCategory[categoryId] || [];
+      const item = list.find((x) => x.id === itemId);
+      if (!item) return;
+
+      const modal = document.getElementById('media-preview-modal');
+      const catEl = document.getElementById('preview-modal-category');
+      const titleEl = document.getElementById('preview-modal-title');
+      const descEl = document.getElementById('preview-modal-desc');
+      const durEl = document.getElementById('preview-modal-duration');
+      const mediaBox = document.getElementById('preview-modal-media-container');
+
+      if (catEl) catEl.textContent = item.categoryTag || categoryId;
+      if (titleEl) titleEl.textContent = item.title || '';
+      if (descEl) descEl.textContent = item.description || '';
+      if (durEl) {
+        durEl.textContent = item.mediaType === 'image' && (!item.durationSec || item.durationSec === 0)
+          ? 'Foto / Sertifikat'
+          : formatDuration(item.durationSec);
+      }
+
+      if (mediaBox) {
+        if (!item.mediaUrl) {
+          mediaBox.innerHTML = `<div class="p-10 text-center text-xs font-mono text-zinc-400">Preview media belum diunggah untuk item ini.</div>`;
+        } else if (item.mediaType === 'video') {
+          mediaBox.innerHTML = `<video id="modal-active-video" src="${escapeHtml(item.mediaUrl)}" controls autoplay loop playsinline class="w-full max-h-[62vh] object-contain bg-black"></video>`;
+        } else {
+          mediaBox.innerHTML = `<img src="${escapeHtml(item.mediaUrl)}" alt="${escapeHtml(item.title)}" class="w-full max-h-[62vh] object-contain bg-black" />`;
+        }
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeMediaPreviewModal() {
+      const modal = document.getElementById('media-preview-modal');
+      const vid = document.getElementById('modal-active-video');
+      if (vid) vid.pause();
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    /**
+     * Admin Login & Persistent Session Logic (Password tidak pernah ditampilkan di layar)
+     */
+    function openAdminPanelOrLogin(targetTab = null) {
+      if (targetTab) {
+        adminActiveTab = targetTab;
+      }
+      if (isAdminActive) {
+        renderAdminStudioView();
+        return;
+      }
+      const modal = document.getElementById('admin-login-modal');
+      const input = document.getElementById('admin-password-input');
+      const err = document.getElementById('admin-login-error');
+      err.classList.add('hidden');
+      input.value = '';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => input.focus(), 60);
+    }
+
+    function closeAdminLoginModal() {
+      const modal = document.getElementById('admin-login-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const input = document.getElementById('admin-password-input');
+      const err = document.getElementById('admin-login-error');
+      const val = input.value;
+
+      if (val === ADMIN_SECRET_HASH) {
+        isAdminActive = true;
+        localStorage.setItem(STORAGE_KEY_ADMIN_AUTH, 'true');
+        updateAdminHeaderButton();
+        closeAdminLoginModal();
+        showToast('Akses Admin dibuka. Sesi aktif tersimpan otomatis.');
+        renderAdminStudioView();
+      } else {
+        err.classList.remove('hidden');
+        input.select();
+      }
+    }
+
+    function lockAdminSession() {
+      isAdminActive = false;
+      localStorage.removeItem(STORAGE_KEY_ADMIN_AUTH);
+      updateAdminHeaderButton();
+      showToast('Mode Admin dikunci kembali.');
+      navigateTo('home');
+    }
+
+    /**
+     * Render ADMIN STUDIO VIEW (Hanya bisa diakses saat isAdminActive === true)
+     */
+    function renderAdminStudioView() {
+      if (!isAdminActive) {
+        navigateTo('home');
+        return;
+      }
+      const mainEl = document.getElementById('main-content');
+      updateVideoBackgroundLayout('admin');
+
+      const editableTabs = [
+        { id: 'general', label: 'Home & Price List' },
+        { id: 'about', label: 'About & Foto Model' },
+        ...MENU_CATEGORIES.filter((m) => !['home', 'about', 'contact'].includes(m.id)).map((m) => ({
+          id: m.id,
+          label: m.label,
+        })),
+        { id: 'contact', label: 'Contact Person' },
+      ];
+
+      if (!editableTabs.some((t) => t.id === adminActiveTab)) {
+        adminActiveTab = 'general';
+      }
+
+      mainEl.innerHTML = `
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-20 animate-cinematic-enter">
+          <div class="rounded-3xl bg-charcoal/95 backdrop-blur-xl border border-white/15 p-6 sm:p-8 shadow-2xl">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-6">
+              <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 font-mono text-[11px] text-emerald-300">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  <span>MODE EDITING ADMIN AKTIF (PERSISTENT)</span>
+                </div>
+                <h1 class="font-display text-4xl sm:text-5xl tracking-wide text-white mt-2">
+                  HANZ EDTZ — ADMIN STUDIO
+                </h1>
+                <p class="text-xs sm:text-sm text-zinc-400 mt-1">
+                  Tambah file baru, ubah deskripsi, atur slot foto model, dan kelola price list. Durasi video terdeteksi otomatis saat file dipilih.
+                </p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onclick="exportPortfolioJson()"
+                  class="px-3.5 py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-xs font-mono text-sky-200 transition"
+                >
+                  Export JSON
+                </button>
+                <label class="cursor-pointer px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-mono text-white transition">
+                  Import JSON
+                  <input type="file" accept="application/json,.json" onchange="importPortfolioJson(event)" class="hidden" />
+                </label>
+                <button
+                  type="button"
+                  onclick="navigateTo('home')"
+                  class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-mono text-white transition"
+                >
+                  ← Kembali ke Website
+                </button>
+                <button
+                  type="button"
+                  onclick="lockAdminSession()"
+                  class="px-4 py-2.5 rounded-xl bg-rose-950/70 hover:bg-rose-900 border border-rose-500/40 text-xs font-mono text-rose-200 transition"
+                >
+                  Kunci Admin
+                </button>
+              </div>
+            </div>
+
+            <!-- Tab Navigasi Admin -->
+            <div class="flex gap-2 overflow-x-auto py-4 border-b border-white/10">
+              ${editableTabs.map((tab) => `
+                <button
+                  type="button"
+                  onclick="switchAdminTab('${tab.id}')"
+                  class="px-3.5 py-2 rounded-xl text-xs font-mono font-semibold whitespace-nowrap transition ${
+                    adminActiveTab === tab.id
+                      ? 'bg-rose-600 text-white shadow-md shadow-rose-950/60'
+                      : 'bg-white/5 hover:bg-white/10 text-zinc-300'
+                  }"
+                >
+                  ${tab.label}
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Konten Tab Admin -->
+            <div id="admin-tab-body" class="mt-6">
+              ${renderAdminTabContent(adminActiveTab)}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function switchAdminTab(tabId) {
+      adminActiveTab = tabId;
+      const body = document.getElementById('admin-tab-body');
+      if (body) {
+        body.innerHTML = renderAdminTabContent(tabId);
+      }
+      renderAdminStudioView();
+    }
+
+    function renderAdminTabContent(tabId) {
+      if (tabId === 'general') {
+        return `
+          <div class="space-y-8">
+            <form onsubmit="saveGeneralAndPrices(event)" class="space-y-6">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-mono text-zinc-300 mb-1.5">Nama Brand Hero</label>
+                  <input id="adm-brand-name" type="text" value="${escapeHtml(portfolioData.brandName)}" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-white/15 text-sm text-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-mono text-zinc-300 mb-1.5">Tagline Singkat</label>
+                  <input id="adm-hero-tagline" type="text" value="${escapeHtml(portfolioData.heroTagline)}" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-white/15 text-sm text-white" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-mono text-zinc-300 mb-1.5">Deskripsi Hero</label>
+                <input id="adm-hero-subtext" type="text" value="${escapeHtml(portfolioData.heroSubtext)}" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-white/15 text-sm text-white" />
+              </div>
+
+              <div class="rounded-2xl bg-surface/80 border border-white/10 p-4">
+                <label class="block text-xs font-mono text-rose-300 mb-2">Ganti File Video Latar Belakang (Looping)</label>
+                <input
+                  type="file"
+                  accept="video/*"
+                  onchange="handleBgVideoUpload(event)"
+                  class="block w-full text-xs text-zinc-300 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-mono file:bg-rose-600 file:text-white hover:file:bg-rose-500"
+                />
+              </div>
+
+              <div class="rounded-2xl bg-surface/80 border border-white/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="space-y-2 flex-1">
+                  <label class="block text-xs font-mono text-rose-300">Tambah / Ganti Logo Website (Intro &amp; Header)</label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onchange="handleBrandLogoUpload(event)"
+                    class="block w-full text-xs text-zinc-300 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-mono file:bg-rose-600 file:text-white hover:file:bg-rose-500"
+                  />
+                  <button
+                    type="button"
+                    onclick="resetDefaultBrandLogo()"
+                    class="text-[11px] font-mono text-zinc-400 hover:text-white underline"
+                  >
+                    Kembalikan ke Logo Default (Screenshot_20261217_122632.jpg_2.jpeg)
+                  </button>
+                </div>
+                <div class="w-20 h-20 rounded-2xl bg-black border border-white/15 flex items-center justify-center overflow-hidden shrink-0">
+                  <img
+                    src="${escapeHtml(portfolioData.logoSrc || 'Screenshot_20261217_122632.jpg_2.jpeg')}"
+                    alt="Preview Logo"
+                    class="w-full h-full object-contain"
+                  />
+                </div>
+              </div>
+
+              <div class="border-t border-white/10 pt-6">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="font-display text-2xl tracking-wide text-white">EDIT PRICE LIST HOME</h3>
+                  <button type="button" onclick="addPriceRow()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-mono text-white">+ Tambah Paket</button>
+                </div>
+
+                <div id="adm-price-list-rows" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  ${portfolioData.priceList.map((p, i) => `
+                    <div class="rounded-2xl bg-surface border border-white/10 p-4 space-y-3">
+                      <div class="flex items-center justify-between">
+                        <span class="font-mono text-xs text-rose-400">Paket #${i + 1}</span>
+                        <button type="button" onclick="removePriceRow(${i})" class="text-xs font-mono text-rose-400 hover:underline">Hapus</button>
+                      </div>
+                      <input data-price-cat="${i}" type="text" value="${escapeHtml(p.category)}" placeholder="Kategori Editing" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-white/15 text-xs text-white" />
+                      <div class="grid grid-cols-2 gap-2">
+                        <input data-price-val="${i}" type="text" value="${escapeHtml(p.price)}" placeholder="Harga (mis. Rp 100.000)" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-white/15 text-xs text-white" />
+                        <input data-price-dur="${i}" type="text" value="${escapeHtml(p.durationEstimate)}" placeholder="Estimasi Durasi" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-white/15 text-xs text-white" />
+                      </div>
+                      <input data-price-feat="${i}" type="text" value="${escapeHtml((p.features || []).join(', '))}" placeholder="Fitur (pisahkan dengan koma)" class="w-full px-3 py-2 rounded-xl bg-obsidian border border-white/15 text-xs text-white" />
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <button type="submit" class="px-6 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-mono font-semibold transition">
+                Simpan Perubahan Home &amp; Price List
+              </button>
+            </form>
+          </div>
+        `;
+      }
+
+      if (tabId === 'about') {
+        const ab = portfolioData.about;
+        return `
+          <div class="space-y-8">
+            <form onsubmit="saveAboutIntroduction(event)" class="space-y-4 rounded-2xl bg-surface/80 border border-white/10 p-5">
+              <h3 class="font-display text-2xl tracking-wide text-white">INTRODUCTION ADMIN (ABOUT ME)</h3>
+              <div>
+                <label class="block text-xs font-mono text-zinc-300 mb-1">Judul Perkenalan</label>
+                <input id="adm-about-title" type="text" value="${escapeHtml(ab.introTitle)}" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-white/15 text-sm text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-mono text-zinc-300 mb-1">Bio / Cerita Singkat Hanz</label>
+                <textarea id="adm-about-bio" rows="3" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-white/15 text-sm text-white">${escapeHtml(ab.introBio)}</textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-mono text-zinc-300 mb-1">Poin Highlight (pisahkan per baris)</label>
+                <textarea id="adm-about-highlights" rows="3" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-white/15 text-xs font-mono text-white">${escapeHtml((ab.highlights || []).join('\n'))}</textarea>
+              </div>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-mono font-semibold transition">
+                Simpan Introduction
+              </button>
+            </form>
+
+            <!-- Layout Slot Foto Model untuk Input File Langsung -->
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="font-display text-2xl tracking-wide text-white">SLOT FOTO MODEL (AUTO-DETECT FILE)</h3>
+                  <p class="text-xs text-zinc-400">Pilih file foto/video pada tiap slot model untuk langsung mengisi layout About Me.</p>
+                </div>
+                <button type="button" onclick="addModelSlot()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-mono text-white">
+                  + Tambah Slot Model
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${ab.modelPhotos.map((slot, idx) => `
+                  <div class="rounded-2xl bg-surface border border-white/10 p-4 space-y-3">
+                    <div class="flex items-center justify-between">
+                      <span class="font-mono text-xs text-rose-400">${escapeHtml(slot.label)}</span>
+                      <button type="button" onclick="removeModelSlot(${idx})" class="text-xs font-mono text-rose-400 hover:underline">Hapus Slot</button>
+                    </div>
+                    <input
+                      type="text"
+                      value="${escapeHtml(slot.caption)}"
+                      oninput="updateModelCaption(${idx}, this.value)"
+                      placeholder="Keterangan foto model..."
+                      class="w-full px-3 py-2 rounded-xl bg-obsidian border border-white/15 text-xs text-white"
+                    />
+                    <input
+                      type="file"
+                      accept="image/*,video/*"
+                      onchange="handleModelSlotFile(${idx}, event)"
+                      class="block w-full text-xs text-zinc-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-mono file:bg-white/10 file:text-white hover:file:bg-white/20"
+                    />
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (tabId === 'contact') {
+        const ct = portfolioData.contact;
+        return `
+          <form onsubmit="saveContactDetails(event)" class="rounded-2xl bg-surface/90 border border-white/10 p-5 space-y-4 max-w-2xl">
+            <h3 class="font-display text-2xl tracking-wide text-white">PENGATURAN CONTACT PERSON</h3>
+            <div>
+              <label class="block text-xs font-mono text-zinc-300 mb-1">Link Instagram</label>
+              <input id="adm-ct-ig" type="url" value="${escapeHtml(ct.instagram)}" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-white/15 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-mono text-zinc-300 mb-1">Link TikTok Affiliate</label>
+              <input id="adm-ct-tt-aff" type="url" value="${escapeHtml(ct.tiktokAffiliate)}" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-white/15 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-mono text-zinc-300 mb-1">Link TikTok Cinematography</label>
+              <input id="adm-ct-tt-cin" type="url" value="${escapeHtml(ct.tiktokCinematography)}" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-white/15 text-sm text-white" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-mono text-zinc-300 mb-1">Email</label>
+                <input id="adm-ct-email" type="email" value="${escapeHtml(ct.email)}" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-white/15 text-sm text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-mono text-zinc-300 mb-1">Nomor WhatsApp</label>
+                <input id="adm-ct-wa" type="text" value="${escapeHtml(ct.whatsapp)}" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-white/15 text-sm text-white" />
+              </div>
+            </div>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-mono font-semibold transition">
+              Simpan Contact Person
+            </button>
+          </form>
+        `;
+      }
+
+      // Tab Kategori Portfolio (Achievements + seluruh kategori editing — mendukung banyak video sekaligus)
+      const catMeta = MENU_CATEGORIES.find((m) => m.id === tabId);
+      const list = portfolioData.itemsByCategory[tabId] || [];
+
+      return `
+        <div class="space-y-8">
+          <!-- Form Tambah Satu atau Banyak Video / Preview Sekaligus -->
+          <form onsubmit="addPortfolioItem(event, '${tabId}')" class="rounded-2xl bg-surface/90 border border-white/10 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-display text-2xl tracking-wide text-white">
+                TAMBAH VIDEO / PREVIEW — ${escapeHtml(catMeta ? catMeta.label.toUpperCase() : tabId.toUpperCase())}
+              </h3>
+              <span id="detected-duration-badge" class="px-3 py-1 rounded-full bg-sky-500/15 border border-sky-500/30 font-mono text-[11px] text-sky-300">
+                Durasi Otomatis: Menunggu File
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-mono text-zinc-300 mb-1">Judul Karya / Item (jika pilih banyak video, otomatis diberi nomor urut)</label>
+                <input id="new-item-title" type="text" required placeholder="Contoh: Juara Film / Flow Edit / Short Movie" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-white/15 text-sm text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-mono text-zinc-300 mb-1">Label / Tag</label>
+                <input id="new-item-tag" type="text" value="${escapeHtml(catMeta ? catMeta.label : '')}" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-white/15 text-sm text-white" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-mono text-zinc-300 mb-1">Keterangan / Deskripsi</label>
+              <textarea id="new-item-desc" rows="2" required placeholder="Tuliskan detail karya, konsep editing, prestasi film, atau sertifikat..." class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-white/15 text-sm text-white"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+              <div>
+                <label class="block text-xs font-mono text-zinc-300 mb-1">Upload 1 atau Banyak File Video / Foto (Multiple)</label>
+                <input
+                  id="new-item-file"
+                  type="file"
+                  multiple
+                  accept="video/*,image/*"
+                  onchange="previewUploadedItemFile(event)"
+                  class="block w-full text-xs text-zinc-300 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-mono file:bg-rose-600 file:text-white hover:file:bg-rose-500"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-mono text-zinc-300 mb-1">Durasi Video Pertama (Detik — otomatis terisi saat pilih video)</label>
+                <input
+                  id="new-item-duration-sec"
+                  type="number"
+                  min="0"
+                  value="0"
+                  class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-white/15 text-sm font-mono text-white"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-mono text-sky-300 mb-1">Atau Masukkan URL / Path Video Permanen (disarankan untuk GitHub agar file tidak hilang)</label>
+              <input
+                id="new-item-url"
+                type="text"
+                placeholder="Contoh: assets/flow-edit-1.mp4 atau https://..."
+                class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-white/15 text-xs font-mono text-white"
+              />
+            </div>
+
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-mono font-semibold transition">
+              + Simpan Video / Preview ke ${escapeHtml(catMeta ? catMeta.label : tabId)}
+            </button>
+          </form>
+
+          <!-- Daftar Item Tersimpan di Kategori Ini -->
+          <div class="space-y-3">
+            <h4 class="font-mono text-xs uppercase tracking-wider text-zinc-400">
+              Item Tersimpan (${list.length})
+            </h4>
+            ${list.length === 0 ? `
+              <p class="text-xs font-mono text-zinc-500 py-4">Belum ada item di kategori ini.</p>
+            ` : list.map((it) => `
+              <div class="rounded-2xl bg-surface border border-white/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-sm font-semibold text-white">${escapeHtml(it.title)}</span>
+                    <span class="px-2 py-0.5 rounded bg-white/10 font-mono text-[10px] text-sky-300">
+                      ${it.mediaType === 'image' && (!it.durationSec || it.durationSec === 0) ? 'Foto' : formatDuration(it.durationSec)}
+                    </span>
+                  </div>
+                  <p class="text-xs text-zinc-400 mt-1">${escapeHtml(it.description)}</p>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onclick="editItemDescriptionPrompt('${tabId}', '${it.id}')"
+                    class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-mono text-white transition"
+                  >
+                    Edit Keterangan
+                  </button>
+                  <button
+                    type="button"
+                    onclick="deletePortfolioItem('${tabId}', '${it.id}')"
+                    class="px-3 py-1.5 rounded-xl bg-rose-950/70 hover:bg-rose-800 border border-rose-500/30 text-xs font-mono text-rose-200 transition"
+                  >
+                    Hapus
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Handler Aksi Editing Admin — Mendukung upload banyak video sekaligus & deteksi durasi tiap video
+     */
+    let stagedNewItemMediaList = [];
+
+    async function previewUploadedItemFile(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) {
+        stagedNewItemMediaList = [];
+        return;
+      }
+
+      const processed = [];
+      for (const file of files) {
+        const isVideo = file.type.startsWith('video/');
+        const mediaType = isVideo ? 'video' : 'image';
+        const detectedSec = isVideo ? await detectVideoDurationFromFile(file) : 0;
+        const objectUrl = isVideo ? URL.createObjectURL(file) : await readFileAsDataUrl(file);
+        processed.push({
+          url: objectUrl,
+          type: mediaType,
+          durationSec: detectedSec,
+          fileName: file.name,
+        });
+      }
+
+      stagedNewItemMediaList = processed;
+
+      const firstDur = processed[0]?.durationSec || 0;
+      const durInput = document.getElementById('new-item-duration-sec');
+      const badge = document.getElementById('detected-duration-badge');
+      if (durInput) durInput.value = firstDur;
+
+      if (badge) {
+        if (processed.length > 1) {
+          const totalSec = processed.reduce((acc, item) => acc + (item.durationSec || 0), 0);
+          badge.textContent = `${processed.length} File Siap • Total Durasi Video: ${formatDuration(totalSec)}`;
+        } else if (processed[0].type === 'video') {
+          badge.textContent = `Durasi Terdeteksi: ${formatDuration(firstDur)} (${firstDur}d)`;
+        } else {
+          badge.textContent = 'Tipe File: Gambar / Sertifikat';
+        }
+      }
+    }
+
+    function addPortfolioItem(e, categoryId) {
+      e.preventDefault();
+      const title = document.getElementById('new-item-title')?.value.trim();
+      const tag = document.getElementById('new-item-tag')?.value.trim();
+      const desc = document.getElementById('new-item-desc')?.value.trim();
+      const manualDurSec = Math.max(0, parseInt(document.getElementById('new-item-duration-sec')?.value || '0', 10) || 0);
+      const manualUrl = document.getElementById('new-item-url')?.value.trim() || '';
+
+      if (!title || !desc) return;
+
+      if (!Array.isArray(portfolioData.itemsByCategory[categoryId])) {
+        portfolioData.itemsByCategory[categoryId] = [];
+      }
+
+      if (stagedNewItemMediaList.length > 1) {
+        // Tambahkan setiap video/file sebagai item preview terpisah agar menu menampilkan banyak video sekaligus
+        const createdItems = stagedNewItemMediaList.map((media, idx) => ({
+          id: `item-${Date.now()}-${idx}`,
+          title: `${title} #${idx + 1}`,
+          categoryTag: tag || categoryId,
+          description: desc,
+          durationSec: media.durationSec || (idx === 0 ? manualDurSec : 0),
+          mediaUrl: media.url,
+          mediaType: media.type,
+        }));
+        portfolioData.itemsByCategory[categoryId].unshift(...createdItems);
+        showToast(`${createdItems.length} video/preview berhasil ditambahkan ke menu!`);
+      } else {
+        const singleMedia = stagedNewItemMediaList[0] || { url: '', type: 'video', durationSec: 0 };
+        const finalUrl = manualUrl || singleMedia.url || '';
+        const isImgUrl = /\.(jpg|jpeg|png|webp|gif)(\?.*)?$/i.test(finalUrl);
+        const newItem = {
+          id: `item-${Date.now()}`,
+          title,
+          categoryTag: tag || categoryId,
+          description: desc,
+          durationSec: singleMedia.durationSec || manualDurSec || 0,
+          mediaUrl: finalUrl,
+          mediaType: manualUrl ? (isImgUrl ? 'image' : 'video') : (singleMedia.type || 'video'),
+        };
+        portfolioData.itemsByCategory[categoryId].unshift(newItem);
+        showToast('Video/preview baru berhasil ditambahkan!');
+      }
+
+      savePortfolioData(portfolioData);
+      stagedNewItemMediaList = [];
+      renderAdminStudioView();
+    }
+
+    function editItemDescriptionPrompt(categoryId, itemId) {
+      const list = portfolioData.itemsByCategory[categoryId] || [];
+      const item = list.find((x) => x.id === itemId);
+      if (!item) return;
+
+      // Inline quick editor modal-less menggunakan prompt ringan? Tidak menggunakan confirm/alert; gunakan input cepat di tab
+      const updatedTitle = window.prompt('Ubah judul item:', item.title);
+      if (updatedTitle !== null && updatedTitle.trim() !== '') {
+        item.title = updatedTitle.trim();
+      }
+      const updatedDesc = window.prompt('Ubah keterangan / deskripsi:', item.description);
+      if (updatedDesc !== null && updatedDesc.trim() !== '') {
+        item.description = updatedDesc.trim();
+      }
+      savePortfolioData(portfolioData);
+      showToast('Keterangan item diperbarui.');
+      renderAdminStudioView();
+    }
+
+    function deletePortfolioItem(categoryId, itemId) {
+      const list = portfolioData.itemsByCategory[categoryId] || [];
+      portfolioData.itemsByCategory[categoryId] = list.filter((x) => x.id !== itemId);
+      savePortfolioData(portfolioData);
+      showToast('Item dihapus.');
+      renderAdminStudioView();
+    }
+
+    function saveGeneralAndPrices(e) {
+      e.preventDefault();
+      portfolioData.brandName = document.getElementById('adm-brand-name')?.value.trim() || 'Hanz Edtz';
+      portfolioData.heroTagline = document.getElementById('adm-hero-tagline')?.value.trim() || '';
+      portfolioData.heroSubtext = document.getElementById('adm-hero-subtext')?.value.trim() || '';
+
+      const updatedPrices = [];
+      const rowEls = document.querySelectorAll('[data-price-cat]');
+      rowEls.forEach((_, idx) => {
+        const cat = document.querySelector(`[data-price-cat="${idx}"]`)?.value.trim();
+        const val = document.querySelector(`[data-price-val="${idx}"]`)?.value.trim();
+        const dur = document.querySelector(`[data-price-dur="${idx}"]`)?.value.trim();
+        const featRaw = document.querySelector(`[data-price-feat="${idx}"]`)?.value || '';
+        if (cat || val) {
+          updatedPrices.push({
+            id: portfolioData.priceList[idx]?.id || `p-${Date.now()}-${idx}`,
+            category: cat || 'Kategori Editing',
+            price: val || 'Hubungi Admin',
+            durationEstimate: dur || 'Fleksibel',
+            features: featRaw.split(',').map((s) => s.trim()).filter(Boolean),
+            popular: Boolean(portfolioData.priceList[idx]?.popular),
+          });
+        }
+      });
+
+      if (updatedPrices.length > 0) {
+        portfolioData.priceList = updatedPrices;
+      }
+
+      savePortfolioData(portfolioData);
+      showToast('Pengaturan Home & Price List disimpan!');
+      renderAdminStudioView();
+    }
+
+    function addPriceRow() {
+      portfolioData.priceList.push({
+        id: `p-${Date.now()}`,
+        category: 'Kategori Baru',
+        price: 'Mulai Rp 80.000',
+        durationEstimate: '30 detik',
+        features: ['Editing sinematik', 'Color grade'],
+        popular: false,
+      });
+      renderAdminStudioView();
+    }
+
+    function removePriceRow(index) {
+      if (portfolioData.priceList.length <= 1) return;
+      portfolioData.priceList.splice(index, 1);
+      savePortfolioData(portfolioData);
+      renderAdminStudioView();
+    }
+
+    function handleBgVideoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      portfolioData.backgroundVideoSrc = url;
+      const videoEl = document.getElementById('hero-loop-video');
+      const canvasEl = document.getElementById('fallback-motion-canvas');
+      if (canvasEl) canvasEl.classList.add('hidden');
+      if (videoEl) {
+        videoEl.classList.remove('hidden');
+        videoEl.src = url;
+        videoEl.play().catch(() => {});
+      }
+      showToast('Video latar belakang looping diperbarui!');
+    }
+
+    async function handleBrandLogoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const dataUrl = await readFileAsDataUrl(file);
+        portfolioData.logoSrc = dataUrl;
+        savePortfolioData(portfolioData);
+        applyBrandLogoToUI();
+        showToast('Logo website diperbarui untuk Intro & Header!');
+        renderAdminStudioView();
+      } catch (_) {
+        showToast('Gagal memuat file logo.');
+      }
+    }
+
+    function resetDefaultBrandLogo() {
+      portfolioData.logoSrc = 'Screenshot_20261217_122632.jpg_2.jpeg';
+      savePortfolioData(portfolioData);
+      applyBrandLogoToUI();
+      showToast('Logo dikembalikan ke bawaan.');
+      renderAdminStudioView();
+    }
+
+    function saveAboutIntroduction(e) {
+      e.preventDefault();
+      portfolioData.about.introTitle = document.getElementById('adm-about-title')?.value.trim() || 'Halo, Saya Hanz';
+      portfolioData.about.introBio = document.getElementById('adm-about-bio')?.value.trim() || '';
+      const rawHighlights = document.getElementById('adm-about-highlights')?.value || '';
+      portfolioData.about.highlights = rawHighlights.split('\n').map((s) => s.trim()).filter(Boolean);
+      savePortfolioData(portfolioData);
+      showToast('Introduction About Me disimpan!');
+    }
+
+    function addModelSlot() {
+      const nextNum = portfolioData.about.modelPhotos.length + 1;
+      portfolioData.about.modelPhotos.push({
+        id: `model-${Date.now()}`,
+        label: `Foto Model 0${nextNum}`,
+        caption: 'Slot Foto Model Baru',
+        mediaUrl: '',
+        mediaType: 'image',
+      });
+      savePortfolioData(portfolioData);
+      renderAdminStudioView();
+    }
+
+    function removeModelSlot(idx) {
+      if (portfolioData.about.modelPhotos.length <= 1) return;
+      portfolioData.about.modelPhotos.splice(idx, 1);
+      savePortfolioData(portfolioData);
+      renderAdminStudioView();
+    }
+
+    function updateModelCaption(idx, val) {
+      if (!portfolioData.about.modelPhotos[idx]) return;
+      portfolioData.about.modelPhotos[idx].caption = val;
+      savePortfolioData(portfolioData);
+    }
+
+    async function handleModelSlotFile(idx, event) {
+      const file = event.target.files?.[0];
+      if (!file || !portfolioData.about.modelPhotos[idx]) return;
+      const isVideo = file.type.startsWith('video/');
+      const url = isVideo ? URL.createObjectURL(file) : await readFileAsDataUrl(file);
+      portfolioData.about.modelPhotos[idx].mediaUrl = url;
+      portfolioData.about.modelPhotos[idx].mediaType = isVideo ? 'video' : 'image';
+      savePortfolioData(portfolioData);
+      showToast(`File ${portfolioData.about.modelPhotos[idx].label} terdeteksi dan disimpan!`);
+      renderAdminStudioView();
+    }
+
+    function saveContactDetails(e) {
+      e.preventDefault();
+      portfolioData.contact = {
+        instagram: document.getElementById('adm-ct-ig')?.value.trim() || portfolioData.contact.instagram,
+        tiktokAffiliate: document.getElementById('adm-ct-tt-aff')?.value.trim() || portfolioData.contact.tiktokAffiliate,
+        tiktokCinematography: document.getElementById('adm-ct-tt-cin')?.value.trim() || portfolioData.contact.tiktokCinematography,
+        email: document.getElementById('adm-ct-email')?.value.trim() || portfolioData.contact.email,
+        whatsapp: document.getElementById('adm-ct-wa')?.value.trim() || portfolioData.contact.whatsapp,
+      };
+      savePortfolioData(portfolioData);
+      showToast('Informasi Contact Person berhasil disimpan!');
+    }
+
+    function exportPortfolioJson() {
+      try {
+        const cleanExport = JSON.parse(JSON.stringify(portfolioData));
+        const blob = new Blob([JSON.stringify(cleanExport, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'hanz-edtz-portfolio-backup.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Backup JSON berhasil diunduh!');
+      } catch (_) {
+        showToast('Gagal mengekspor data JSON.');
+      }
+    }
+
+    async function importPortfolioJson(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const defaults = createDefaultData();
+        portfolioData = {
+          ...defaults,
+          ...parsed,
+          about: {
+            ...defaults.about,
+            ...(parsed.about || {}),
+            highlights: Array.isArray(parsed.about?.highlights) ? parsed.about.highlights : defaults.about.highlights,
+            modelPhotos: Array.isArray(parsed.about?.modelPhotos) && parsed.about.modelPhotos.length > 0
+              ? parsed.about.modelPhotos
+              : defaults.about.modelPhotos,
+          },
+          itemsByCategory: {
+            ...defaults.itemsByCategory,
+            ...(parsed.itemsByCategory || {}),
+          },
+          priceList: Array.isArray(parsed.priceList) && parsed.priceList.length > 0
+            ? parsed.priceList
+            : defaults.priceList,
+          contact: {
+            ...defaults.contact,
+            ...(parsed.contact || {}),
+          },
+        };
+        savePortfolioData(portfolioData);
+        applyBrandLogoToUI();
+        showToast('Data backup JSON berhasil dimuat!');
+        renderAdminStudioView();
+      } catch (_) {
+        showToast('File JSON tidak valid.');
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    /**
+     * Utilitas Scroll & Clipboard & Escaping
+     */
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (_) {
+        showToast('Salin manual: ' + text);
+      }
+      document.body.removeChild(temp);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Tutup modal preview dengan tombol ESC
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeMediaPreviewModal();
+        closeAdminLoginModal();
+      }
+    });
+
+    // Inisialisasi aplikasi saat halaman dimuat
+    window.addEventListener('DOMContentLoaded', () => {
+      applyBrandLogoToUI();
+      updateActiveNavUI();
+      updateVideoBackgroundLayout('home');
+      renderCurrentRoute();
+      triggerImmediateAutoplayForActiveView();
+
+      const bar = document.getElementById('preloader-bar');
+      setTimeout(() => {
+        if (bar) bar.style.width = '100%';
+      }, 60);
+
+      setTimeout(() => {
+        dismissPreloader();
+        triggerImmediateAutoplayForActiveView();
+      }, 1550);
+    });
+  </script>
+</body>
+</html>
