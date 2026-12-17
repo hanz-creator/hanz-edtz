@@ -413,6 +413,7 @@
     let cloudDb = null;
     let cloudDocRef = null;
     let isApplyingCloudSnapshot = false;
+    let lastCloudSignature = '';
 
     if (isFirebaseConfigured) {
       try {
@@ -429,14 +430,17 @@
             if (!snap.exists()) return;
             const cloudData = snap.data();
             if (!cloudData || typeof cloudData !== 'object') return;
+            const sig = JSON.stringify(cloudData);
+            if (sig === lastCloudSignature) return;
+            lastCloudSignature = sig;
+
             isApplyingCloudSnapshot = true;
-            portfolioData = normalizePortfolioData(cloudData);
-            savePortfolioData(portfolioData, true);
-            applyBrandLogoToUI();
-            if (typeof renderCurrentRoute === 'function' && !isAdminActive) {
-              renderCurrentRoute();
-              if (typeof triggerImmediateAutoplayForActiveView === 'function') {
-                triggerImmediateAutoplayForActiveView();
+            if (typeof normalizePortfolioData === 'function' && typeof savePortfolioData === 'function') {
+              portfolioData = normalizePortfolioData(cloudData);
+              savePortfolioData(portfolioData, true);
+              if (typeof applyBrandLogoToUI === 'function') applyBrandLogoToUI();
+              if (typeof renderCurrentRoute === 'function' && !isAdminActive) {
+                renderCurrentRoute();
               }
             }
             isApplyingCloudSnapshot = false;
@@ -453,6 +457,7 @@
     window.syncPortfolioToFirebase = async function syncPortfolioToFirebase(dataToSync) {
       if (!cloudDb || !cloudDocRef || isApplyingCloudSnapshot) return;
       try {
+        lastCloudSignature = JSON.stringify(dataToSync);
         await setDoc(cloudDocRef, dataToSync, { merge: true });
       } catch (_) {
         // Mengabaikan error tulis cloud jika aturan/koneksi belum siap
@@ -474,6 +479,7 @@
     const STORAGE_KEY_DATA = 'hanz_edtz_portfolio_data_v1';
     const STORAGE_KEY_ADMIN_AUTH = 'hanz_edtz_admin_active_v1';
     const ADMIN_SECRET_HASH = 'hanz_WB12';
+    const LOCKED_BG_VIDEO_SRC = 'background website.mp4';
 
     const MENU_CATEGORIES = [
       { id: 'home', label: 'Home' },
@@ -492,7 +498,7 @@
     function resolveMediaSrc(url, fallbackFileName = '') {
       const cleanUrl = String(url || '').trim();
       const cleanName = String(fallbackFileName || '').trim();
-      if (cleanUrl && !cleanUrl.startsWith('blob:')) {
+      if (cleanUrl && !cleanUrl.startsWith('blob:') && !cleanUrl.startsWith('data:')) {
         return cleanUrl;
       }
       if (cleanName) {
@@ -519,11 +525,13 @@
           }))
         : defaults.about.modelPhotos;
 
+      const safeBgSrc = resolveMediaSrc(parsed.backgroundVideoSrc, LOCKED_BG_VIDEO_SRC) || LOCKED_BG_VIDEO_SRC;
+
       return {
         ...defaults,
         ...parsed,
         logoSrc: resolveMediaSrc(parsed.logoSrc, 'logo website.jpeg') || 'logo website.jpeg',
-        backgroundVideoSrc: resolveMediaSrc(parsed.backgroundVideoSrc, 'background website.mp4') || 'background website.mp4',
+        backgroundVideoSrc: safeBgSrc,
         about: {
           ...defaults.about,
           ...(parsed.about || {}),
@@ -552,15 +560,9 @@
       }
     }
 
-    let activeVideoObserver = null;
     function triggerImmediateAutoplayForActiveView() {
       const container = document.getElementById('main-content');
       if (!container) return;
-
-      if (activeVideoObserver) {
-        activeVideoObserver.disconnect();
-        activeVideoObserver = null;
-      }
 
       const videos = container.querySelectorAll('video');
       videos.forEach((vid) => {
@@ -570,11 +572,6 @@
         vid.loop = true;
         vid.playsInline = true;
         vid.preload = 'metadata';
-        vid.setAttribute('muted', '');
-        vid.setAttribute('autoplay', '');
-        vid.setAttribute('loop', '');
-        vid.setAttribute('playsinline', '');
-        vid.setAttribute('preload', 'metadata');
 
         const applyNaturalRatio = () => {
           if (vid.videoWidth > 0 && vid.videoHeight > 0) {
@@ -587,38 +584,18 @@
         };
         vid.addEventListener('loadedmetadata', applyNaturalRatio, { once: true });
         if (vid.readyState >= 1) applyNaturalRatio();
+        vid.play().catch(() => {});
       });
-
-      if ('IntersectionObserver' in window) {
-        activeVideoObserver = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              const v = entry.target;
-              if (entry.isIntersecting) {
-                v.muted = true;
-                v.play().catch(() => {});
-              } else {
-                v.pause();
-              }
-            });
-          },
-          { threshold: 0.2 }
-        );
-        videos.forEach((vid) => activeVideoObserver.observe(vid));
-      } else {
-        videos.forEach((vid) => vid.play().catch(() => {}));
-      }
     }
 
     function savePortfolioData(data, skipCloudSync = false) {
       try {
         const sanitized = JSON.parse(JSON.stringify(data));
-        if (sanitized.logoSrc && String(sanitized.logoSrc).startsWith('blob:')) {
+        if (!sanitized.logoSrc || String(sanitized.logoSrc).startsWith('blob:')) {
           sanitized.logoSrc = 'logo website.jpeg';
         }
-        if (sanitized.backgroundVideoSrc && String(sanitized.backgroundVideoSrc).startsWith('blob:')) {
-          sanitized.backgroundVideoSrc = 'background website.mp4';
-        }
+        sanitized.backgroundVideoSrc = resolveMediaSrc(sanitized.backgroundVideoSrc, LOCKED_BG_VIDEO_SRC) || LOCKED_BG_VIDEO_SRC;
+
         Object.keys(sanitized.itemsByCategory || {}).forEach((catKey) => {
           sanitized.itemsByCategory[catKey] = (sanitized.itemsByCategory[catKey] || []).map((it) => ({
             ...it,
@@ -645,6 +622,7 @@
     let isAdminActive = localStorage.getItem(STORAGE_KEY_ADMIN_AUTH) === 'true';
     let adminActiveTab = 'general';
     var fallbackCanvasRafId = null;
+    let isNavigatingRoute = false;
 
     function dismissPreloader() {
       const preloader = document.getElementById('intro-preloader');
@@ -673,6 +651,14 @@
         wrapper.className = 'fixed top-16 inset-x-0 h-[52vh] z-0 pointer-events-none transition-all duration-700 ease-out overflow-hidden video-top-fade-mask';
         if (homeScrim) homeScrim.classList.add('hidden');
         if (submenuScrim) submenuScrim.classList.remove('hidden');
+      }
+
+      const bgVideo = document.getElementById('hero-loop-video');
+      if (bgVideo) {
+        bgVideo.muted = true;
+        bgVideo.loop = true;
+        bgVideo.autoplay = true;
+        bgVideo.play().catch(() => {});
       }
     }
 
@@ -783,14 +769,18 @@
     function applyBrandLogoToUI() {
       const src = resolveMediaSrc(portfolioData.logoSrc, 'logo website.jpeg') || 'logo website.jpeg';
       document.querySelectorAll('img[data-brand-logo="true"]').forEach((img) => {
-        img.src = src;
+        if (img.getAttribute('src') !== src) {
+          img.src = src;
+        }
       });
       const bgVideo = document.getElementById('hero-loop-video');
       if (bgVideo) {
-        const bgSrc = resolveMediaSrc(portfolioData.backgroundVideoSrc, 'background website.mp4') || 'background website.mp4';
+        const bgSrc = resolveMediaSrc(portfolioData.backgroundVideoSrc, LOCKED_BG_VIDEO_SRC) || LOCKED_BG_VIDEO_SRC;
         if (bgVideo.getAttribute('src') !== bgSrc) {
           bgVideo.src = bgSrc;
+          bgVideo.load();
         }
+        bgVideo.play().catch(() => {});
       }
     }
 
@@ -799,47 +789,15 @@
         const res = await fetch('hanz-edtz-portfolio-backup.json?t=' + Date.now(), { cache: 'no-store' });
         if (!res.ok) return;
         const parsed = await res.json();
-        const defaults = createDefaultData();
+        if (!parsed || typeof parsed !== 'object') return;
 
-        const mergedItems = { ...defaults.itemsByCategory };
-        Object.keys(parsed.itemsByCategory || {}).forEach((catKey) => {
-          const list = Array.isArray(parsed.itemsByCategory[catKey]) ? parsed.itemsByCategory[catKey] : [];
-          mergedItems[catKey] = list.map((it) => ({
-            ...it,
-            mediaUrl: resolveMediaSrc(it.mediaUrl, it.sourceFileName),
-          }));
-        });
+        const hasLocalChanges = Boolean(localStorage.getItem(STORAGE_KEY_DATA));
+        if (hasLocalChanges) return;
 
-        const mergedModels = Array.isArray(parsed.about?.modelPhotos) && parsed.about.modelPhotos.length > 0
-          ? parsed.about.modelPhotos.map((m) => ({
-              ...m,
-              mediaUrl: resolveMediaSrc(m.mediaUrl, m.sourceFileName),
-            }))
-          : defaults.about.modelPhotos;
-
-        portfolioData = {
-          ...defaults,
-          ...parsed,
-          logoSrc: resolveMediaSrc(parsed.logoSrc, 'logo website.jpeg') || 'logo website.jpeg',
-          backgroundVideoSrc: resolveMediaSrc(parsed.backgroundVideoSrc, 'background website.mp4') || 'background website.mp4',
-          about: {
-            ...defaults.about,
-            ...(parsed.about || {}),
-            highlights: Array.isArray(parsed.about?.highlights) ? parsed.about.highlights : defaults.about.highlights,
-            modelPhotos: mergedModels,
-          },
-          itemsByCategory: mergedItems,
-          priceList: Array.isArray(parsed.priceList) && parsed.priceList.length > 0
-            ? parsed.priceList
-            : defaults.priceList,
-          contact: {
-            ...defaults.contact,
-            ...(parsed.contact || {}),
-          },
-        };
-        savePortfolioData(portfolioData);
+        portfolioData = normalizePortfolioData(parsed);
+        savePortfolioData(portfolioData, true);
         applyBrandLogoToUI();
-        if (!isAdminActive) {
+        if (!isAdminActive && !isNavigatingRoute) {
           renderCurrentRoute();
           triggerImmediateAutoplayForActiveView();
         }
@@ -854,7 +812,7 @@
         heroTagline: 'Cinematic Video Editing • Cinematography • Film & Visual Storytelling',
         heroSubtext: 'Merangkai ritme visual, emosi cerita, dan presisi frame untuk setiap karya.',
         logoSrc: 'logo website.jpeg',
-        backgroundVideoSrc: 'background website.mp4',
+        backgroundVideoSrc: LOCKED_BG_VIDEO_SRC,
         about: {
           introTitle: 'Halo, Saya Hanz',
           introBio: 'Editor video, sinematografer, dan pembuat film pendek yang berfokus pada ritme visual, emosi cerita, serta ketepatan transisi.',
@@ -1157,6 +1115,9 @@
     }
 
     function navigateTo(route, scrollToPrice = false) {
+      if (isNavigatingRoute) return;
+      isNavigatingRoute = true;
+
       const validRoute = MENU_CATEGORIES.some((m) => m.id === route) ? route : 'home';
       const mainEl = document.getElementById('main-content');
 
@@ -1165,8 +1126,10 @@
         drawer.classList.add('hidden');
       }
 
-      mainEl.classList.remove('animate-cinematic-enter');
-      mainEl.classList.add('animate-cinematic-exit');
+      if (mainEl) {
+        mainEl.classList.remove('animate-cinematic-enter');
+        mainEl.classList.add('animate-cinematic-exit');
+      }
 
       setTimeout(() => {
         currentRoute = validRoute;
@@ -1175,12 +1138,11 @@
         renderCurrentRoute();
         triggerImmediateAutoplayForActiveView();
 
-        mainEl.classList.remove('animate-cinematic-exit');
-        void mainEl.offsetWidth;
-        mainEl.classList.add('animate-cinematic-enter');
-
-        requestAnimationFrame(() => triggerImmediateAutoplayForActiveView());
-        setTimeout(() => triggerImmediateAutoplayForActiveView(), 260);
+        if (mainEl) {
+          mainEl.classList.remove('animate-cinematic-exit');
+          void mainEl.offsetWidth;
+          mainEl.classList.add('animate-cinematic-enter');
+        }
 
         if (validRoute === 'home' && scrollToPrice) {
           setTimeout(() => {
@@ -1190,7 +1152,9 @@
         } else {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
-      }, 240);
+
+        isNavigatingRoute = false;
+      }, 220);
     }
 
     function updateActiveNavUI() {
@@ -1825,8 +1789,8 @@
 
       const logoUrl = document.getElementById('admin-logo-url').value.trim();
       const bgUrl = document.getElementById('admin-bg-url').value.trim();
-      if (logoUrl) portfolioData.logoSrc = logoUrl;
-      if (bgUrl) portfolioData.backgroundVideoSrc = bgUrl;
+      if (logoUrl && !logoUrl.startsWith('blob:')) portfolioData.logoSrc = logoUrl;
+      portfolioData.backgroundVideoSrc = resolveMediaSrc(bgUrl, LOCKED_BG_VIDEO_SRC) || LOCKED_BG_VIDEO_SRC;
 
       portfolioData.contact = {
         whatsapp: document.getElementById('admin-contact-wa').value.trim(),
@@ -1854,12 +1818,13 @@
         applyBrandLogoToUI();
         showToast('Logo diperbarui.');
       } else if (targetType === 'bg') {
-        portfolioData.backgroundVideoSrc = encodeURI(file.name);
+        const fixedName = encodeURI(file.name);
+        portfolioData.backgroundVideoSrc = fixedName;
         const input = document.getElementById('admin-bg-url');
-        if (input) input.value = file.name;
+        if (input) input.value = fixedName;
         savePortfolioData(portfolioData);
         applyBrandLogoToUI();
-        showToast('Nama file video latar disimpan.');
+        showToast('Video latar belakang disimpan (pastikan file ada di folder hosting).');
       }
     }
 
@@ -2048,8 +2013,8 @@
                     <input type="file" accept="image/*" onchange="handleAdminMediaUpload(event, 'logo')" class="mt-2 text-xs text-zinc-400" />
                   </div>
                   <div>
-                    <label class="block text-xs font-mono text-zinc-400 mb-1">URL / Path Video Background</label>
-                    <input id="admin-bg-url" type="text" value="${d.backgroundVideoSrc || ''}" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-white/15 text-sm text-white" />
+                    <label class="block text-xs font-mono text-zinc-400 mb-1">URL / Path Video Background (Tetap)</label>
+                    <input id="admin-bg-url" type="text" value="${d.backgroundVideoSrc || LOCKED_BG_VIDEO_SRC}" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-white/15 text-sm text-white" />
                     <input type="file" accept="video/*" onchange="handleAdminMediaUpload(event, 'bg')" class="mt-2 text-xs text-zinc-400" />
                   </div>
                 </div>
