@@ -137,7 +137,7 @@
         <img
           id="intro-logo-img"
           data-brand-logo="true"
-          src="Screenshot_20261217_122632.jpg_2.jpeg"
+          src="logo website.jpeg"
           alt="Logo Intro HDN - Hanz Project"
           class="w-full h-full object-contain"
         />
@@ -172,10 +172,10 @@
     id="bg-video-wrapper"
     class="fixed inset-0 z-0 pointer-events-none transition-all duration-700 ease-out overflow-hidden"
   >
-    <!-- Video Elemen Utama (video_2.mp4 + Canvas/Procedural Fallback animasi sinematik jika file belum ada di folder) -->
+    <!-- Video Elemen Utama (background website.mp4 + Canvas/Procedural Fallback animasi sinematik jika file belum ada di folder) -->
     <video
       id="hero-loop-video"
-      src="video_2.mp4"
+      src="background website.mp4"
       autoplay
       loop
       muted
@@ -216,7 +216,7 @@
         <span class="w-10 h-10 rounded-xl bg-black border border-white/15 flex items-center justify-center overflow-hidden shadow-lg shadow-rose-950/50 group-hover:scale-105 transition">
           <img
             data-brand-logo="true"
-            src="Screenshot_20261217_122632.jpg_2.jpeg"
+            src="logo website.jpeg"
             alt="Logo Hanz Edtz"
             class="w-full h-full object-contain"
           />
@@ -669,10 +669,53 @@
     }
 
     function applyBrandLogoToUI() {
-      const src = portfolioData.logoSrc || 'Screenshot_20261217_122632.jpg_2.jpeg';
+      const src = portfolioData.logoSrc || 'logo website.jpeg';
       document.querySelectorAll('img[data-brand-logo="true"]').forEach((img) => {
         img.src = src;
       });
+    }
+
+    /**
+     * Memuat backup JSON dari GitHub (hanz-edtz-portfolio-backup.json) secara otomatis
+     * agar semua perangkat pengunjung melihat hasil editan Admin terbaru.
+     */
+    async function syncFromPublishedJson() {
+      try {
+        const res = await fetch('hanz-edtz-portfolio-backup.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const parsed = await res.json();
+        const defaults = createDefaultData();
+        portfolioData = {
+          ...defaults,
+          ...parsed,
+          logoSrc: parsed.logoSrc || 'logo website.jpeg',
+          backgroundVideoSrc: parsed.backgroundVideoSrc || 'background website.mp4',
+          about: {
+            ...defaults.about,
+            ...(parsed.about || {}),
+            highlights: Array.isArray(parsed.about?.highlights) ? parsed.about.highlights : defaults.about.highlights,
+            modelPhotos: Array.isArray(parsed.about?.modelPhotos) && parsed.about.modelPhotos.length > 0
+              ? parsed.about.modelPhotos
+              : defaults.about.modelPhotos,
+          },
+          itemsByCategory: {
+            ...defaults.itemsByCategory,
+            ...(parsed.itemsByCategory || {}),
+          },
+          priceList: Array.isArray(parsed.priceList) && parsed.priceList.length > 0
+            ? parsed.priceList
+            : defaults.priceList,
+          contact: {
+            ...defaults.contact,
+            ...(parsed.contact || {}),
+          },
+        };
+        applyBrandLogoToUI();
+        renderCurrentRoute();
+        triggerImmediateAutoplayForActiveView();
+      } catch (_) {
+        // Tetap gunakan data lokal/default jika file JSON belum tersedia
+      }
     }
 
     /**
@@ -683,53 +726,15 @@
         brandName: 'Hanz Edtz',
         heroTagline: 'Cinematic Video Editing • Cinematography • Film & Visual Storytelling',
         heroSubtext: 'Merangkai ritme visual, emosi cerita, dan presisi frame untuk setiap karya.',
-        backgroundVideoSrc: 'video_2.mp4',
-
-        // Daftar harga kategori editing (muncul saat scroll ke bawah di Home)
-        priceList: [
-          {
-            id: 'p-flow',
-            category: 'Flow Edit',
-            price: 'Mulai Rp 75.000',
-            durationEstimate: '15 – 45 detik',
-            features: ['Smooth speed-ramp & flow transition', 'Color grading sinematik', 'Sync sound design & beat'],
-            popular: false,
-          },
-          {
-            id: 'p-cinem',
-            category: 'Cinematography & After Movie',
-            price: 'Mulai Rp 250.000',
-            durationEstimate: '1 – 4 menit',
-            features: ['Shoot + Edit / Full Post-Production', 'Cinematic color grade & soundscape', 'Revisi terjadwal & format 1080p/4K'],
-            popular: true,
-          },
-          {
-            id: 'p-typo-bumper',
-            category: 'Typography & Bumper Video',
-            price: 'Mulai Rp 65.000',
-            durationEstimate: '5 – 30 detik',
-            features: ['Motion typography & kinetic text', 'Identitas brand / opening bumper', 'Latar transparan / custom background'],
-            popular: false,
-          },
-          {
-            id: 'p-jj-short',
-            category: 'Jedag Jedug & Short Movie',
-            price: 'Custom / Mulai Rp 50.000',
-            durationEstimate: 'Menyesuaikan proyek',
-            features: ['Jedag jedug beat-sync presisi', 'Short movie editing, cut & scoring', 'Konsultasi konsep & durasi fleksibel'],
-            popular: false,
-          },
-        ],
-
-        // About Me: Perkenalan & slot foto model siap input admin
+        logoSrc: 'logo website.jpeg',
+        backgroundVideoSrc: 'background website.mp4',
         about: {
-          introTitle: 'Halo, Saya Hanz (Hanz Edtz)',
-          introBio:
-            'Saya adalah kreator visual, video editor, dan sinematografer di balik brand Hanz Edtz / HDN Project. Berfokus pada penyampaian cerita lewat ritme potongan gambar, permainan cahaya, tipografi gerak, serta produksi film pendek dan after movie.',
+          introTitle: 'Halo, Saya Hanz',
+          introBio: 'Editor video, sinematografer, dan pembuat film pendek yang berfokus pada ritme visual, emosi cerita, serta ketepatan transisi.',
           highlights: [
-            'Spesialis Flow Edit, Cinematography, Typography & Short Movie',
             'Berpengalaman dalam produksi film kompetisi, event & kepanitiaan',
             'Durasi karya fleksibel dan menyesuaikan kebutuhan cerita maupun platform',
+            'Menangani editing, sinematografi, motion typography & storytelling',
           ],
           modelPhotos: [
             {
@@ -762,6 +767,42 @@
             },
           ],
         },
+
+        // Daftar paket price list di halaman Home
+        priceList: [
+          {
+            id: 'pkg-1',
+            category: 'Short Edit & Reels / TikTok',
+            price: 'Mulai Rp 50.000',
+            durationEstimate: '15 – 45 detik',
+            features: ['Color grading & sound design', 'Transisi halus / beat sync', 'Revisi sesuai kesepakatan'],
+            popular: false,
+          },
+          {
+            id: 'pkg-2',
+            category: 'Flow Edit & Typography',
+            price: 'Mulai Rp 85.000',
+            durationEstimate: '15 – 60 detik',
+            features: ['Flow transition & motion type', 'Keyframing & impact sync', 'Ekspor HD / 4K siap upload'],
+            popular: true,
+          },
+          {
+            id: 'pkg-3',
+            category: 'After Movie & Event Recap',
+            price: 'Mulai Rp 150.000',
+            durationEstimate: '1 – 4 menit',
+            features: ['Storytelling alur acara', 'Color grading sinematik', 'Mixing musik & ambience'],
+            popular: false,
+          },
+          {
+            id: 'pkg-4',
+            category: 'Cinematography & Short Movie',
+            price: 'Custom / Diskusi',
+            durationEstimate: 'Fleksibel',
+            features: ['Konsep visual & shot list', 'Pengambilan gambar & editing', 'Scoring & finishing film'],
+            popular: false,
+          },
+        ],
 
         // Item preview per kategori (setiap item memiliki durasi yang otomatis menyesuaikan durasi file video yang diupload)
         itemsByCategory: {
@@ -2478,6 +2519,7 @@
       updateVideoBackgroundLayout('home');
       renderCurrentRoute();
       triggerImmediateAutoplayForActiveView();
+      syncFromPublishedJson();
 
       const bar = document.getElementById('preloader-bar');
       setTimeout(() => {
