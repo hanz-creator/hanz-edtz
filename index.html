@@ -421,61 +421,71 @@
     const isFirebaseConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
     let cloudDb = null;
     let cloudDocRef = null;
+    let cloudAuth = null;
     let isApplyingCloudSnapshot = false;
     let lastCloudSignature = '';
+    let authReadyPromise = Promise.resolve();
 
     if (isFirebaseConfigured) {
       try {
         const fbApp = initializeApp(firebaseConfig);
-        const fbAuth = getAuth(fbApp);
+        cloudAuth = getAuth(fbApp);
         cloudDb = getFirestore(fbApp);
         cloudDocRef = doc(cloudDb, 'hanz_edtz_portfolio', 'main_state');
 
-        signInAnonymously(fbAuth).catch(() => {});
+        authReadyPromise = signInAnonymously(cloudAuth).catch(() => null);
 
-        onSnapshot(
-          cloudDocRef,
-          (snap) => {
-            if (!snap.exists()) return;
-            const cloudData = snap.data();
-            if (!cloudData || typeof cloudData !== 'object') return;
-            const sig = JSON.stringify(cloudData);
-            if (sig === lastCloudSignature) return;
-            lastCloudSignature = sig;
+        authReadyPromise.finally(() => {
+          onSnapshot(
+            cloudDocRef,
+            (snap) => {
+              if (!snap.exists()) return;
+              const cloudData = snap.data();
+              if (!cloudData || typeof cloudData !== 'object') return;
+              const sig = JSON.stringify(cloudData);
+              if (sig === lastCloudSignature) return;
+              lastCloudSignature = sig;
 
-            isApplyingCloudSnapshot = true;
-            if (typeof normalizePortfolioData === 'function' && typeof savePortfolioData === 'function') {
-              portfolioData = normalizePortfolioData(cloudData);
-              savePortfolioData(portfolioData, true);
-              if (typeof applyBrandLogoToUI === 'function') applyBrandLogoToUI();
-              if (typeof renderCurrentRoute === 'function' && !isAdminActive) {
-                renderCurrentRoute();
+              isApplyingCloudSnapshot = true;
+              if (typeof normalizePortfolioData === 'function' && typeof savePortfolioData === 'function') {
+                portfolioData = normalizePortfolioData(cloudData);
+                savePortfolioData(portfolioData, true);
+                if (typeof applyBrandLogoToUI === 'function') applyBrandLogoToUI();
+                if (typeof renderCurrentRoute === 'function' && !isAdminActive) {
+                  renderCurrentRoute();
+                  if (typeof triggerImmediateAutoplayForActiveView === 'function') {
+                    triggerImmediateAutoplayForActiveView();
+                  }
+                }
               }
+              isApplyingCloudSnapshot = false;
+            },
+            () => {
+              // Biarkan fallback lokal tetap berjalan jika aturan Firestore menolak baca
             }
-            isApplyingCloudSnapshot = false;
-          },
-          () => {
-            // Biarkan fallback lokal tetap berjalan jika terjadi error koneksi
-          }
-        );
+          );
+        });
       } catch (_) {
         cloudDb = null;
       }
     }
 
     window.syncPortfolioToFirebase = async function syncPortfolioToFirebase(dataToSync) {
-      if (!cloudDb || !cloudDocRef || isApplyingCloudSnapshot) return;
+      if (!cloudDb || !cloudDocRef || isApplyingCloudSnapshot) return false;
       try {
+        await authReadyPromise;
         lastCloudSignature = JSON.stringify(dataToSync);
         await setDoc(cloudDocRef, dataToSync, { merge: true });
+        return true;
       } catch (_) {
-        // Mengabaikan error tulis cloud jika aturan/koneksi belum siap
+        return false;
       }
     };
 
     window.loadPortfolioFromFirebaseOnce = async function loadPortfolioFromFirebaseOnce() {
       if (!cloudDb || !cloudDocRef) return null;
       try {
+        await authReadyPromise;
         const snap = await getDoc(cloudDocRef);
         return snap.exists() ? snap.data() : null;
       } catch (_) {
@@ -2206,6 +2216,21 @@
       }
 
       syncFromPublishedJson();
+
+      if (typeof window.loadPortfolioFromFirebaseOnce === 'function') {
+        window.loadPortfolioFromFirebaseOnce().then((cloudData) => {
+          if (!cloudData || typeof cloudData !== 'object') return;
+          portfolioData = normalizePortfolioData(cloudData);
+          savePortfolioData(portfolioData, true);
+          applyBrandLogoToUI();
+          if (isAdminActive) {
+            renderAdminStudio();
+          } else {
+            renderCurrentRoute();
+            triggerImmediateAutoplayForActiveView();
+          }
+        });
+      }
 
       const bar = document.getElementById('preloader-bar');
       if (bar) {
