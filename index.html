@@ -425,6 +425,7 @@
     let isApplyingCloudSnapshot = false;
     let lastCloudSignature = '';
     let authReadyPromise = Promise.resolve();
+    let anonymousAuthBlocked = false;
 
     function setCloudSyncStatus(state, detail = '') {
       window.__lastCloudSyncState = { state, detail, at: Date.now() };
@@ -446,10 +447,15 @@
 
         authReadyPromise = signInAnonymously(cloudAuth)
           .then((cred) => {
+            anonymousAuthBlocked = false;
             setCloudSyncStatus('connected', cred?.user?.uid || 'anon');
             return cred;
           })
           .catch((err) => {
+            if (err?.code === 'auth/admin-restricted-operation') {
+              anonymousAuthBlocked = true;
+              return null;
+            }
             setCloudSyncStatus('error', err?.code || err?.message || 'Auth Anonymous gagal');
             return null;
           });
@@ -497,8 +503,16 @@
       if (!cloudDb || !cloudDocRef || isApplyingCloudSnapshot) return false;
       try {
         await authReadyPromise;
-        if (!cloudAuth?.currentUser) {
-          await signInAnonymously(cloudAuth);
+        if (!cloudAuth?.currentUser && !anonymousAuthBlocked) {
+          try {
+            await signInAnonymously(cloudAuth);
+          } catch (authErr) {
+            if (authErr?.code === 'auth/admin-restricted-operation') {
+              anonymousAuthBlocked = true;
+            } else {
+              throw authErr;
+            }
+          }
         }
         const payload = JSON.parse(JSON.stringify(dataToSync));
         lastCloudSignature = JSON.stringify(payload);
