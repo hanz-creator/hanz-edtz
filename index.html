@@ -426,6 +426,17 @@
     let lastCloudSignature = '';
     let authReadyPromise = Promise.resolve();
 
+    function setCloudSyncStatus(state, detail = '') {
+      window.__lastCloudSyncState = { state, detail, at: Date.now() };
+      if (typeof showToast === 'function') {
+        if (state === 'error') {
+          showToast('Gagal simpan ke cloud: ' + (detail || 'Cek Auth Anonymous & Firestore Rules'));
+        } else if (state === 'synced') {
+          showToast('Tersinkronisasi ke Firebase Firestore.');
+        }
+      }
+    }
+
     if (isFirebaseConfigured) {
       try {
         const fbApp = initializeApp(firebaseConfig);
@@ -433,7 +444,15 @@
         cloudDb = getFirestore(fbApp);
         cloudDocRef = doc(cloudDb, 'hanz_edtz_portfolio', 'main_state');
 
-        authReadyPromise = signInAnonymously(cloudAuth).catch(() => null);
+        authReadyPromise = signInAnonymously(cloudAuth)
+          .then((cred) => {
+            setCloudSyncStatus('connected', cred?.user?.uid || 'anon');
+            return cred;
+          })
+          .catch((err) => {
+            setCloudSyncStatus('error', err?.code || err?.message || 'Auth Anonymous gagal');
+            return null;
+          });
 
         authReadyPromise.finally(() => {
           onSnapshot(
@@ -451,6 +470,9 @@
                 portfolioData = normalizePortfolioData(cloudData);
                 savePortfolioData(portfolioData, true);
                 if (typeof applyBrandLogoToUI === 'function') applyBrandLogoToUI();
+                if (typeof renderAdminStudio === 'function' && isAdminActive) {
+                  renderAdminStudio();
+                }
                 if (typeof renderCurrentRoute === 'function' && !isAdminActive) {
                   renderCurrentRoute();
                   if (typeof triggerImmediateAutoplayForActiveView === 'function') {
@@ -460,13 +482,14 @@
               }
               isApplyingCloudSnapshot = false;
             },
-            () => {
-              // Biarkan fallback lokal tetap berjalan jika aturan Firestore menolak baca
+            (err) => {
+              setCloudSyncStatus('error', err?.code || err?.message || 'Baca Firestore gagal');
             }
           );
         });
-      } catch (_) {
+      } catch (err) {
         cloudDb = null;
+        setCloudSyncStatus('error', err?.message || 'Init Firebase gagal');
       }
     }
 
@@ -474,10 +497,16 @@
       if (!cloudDb || !cloudDocRef || isApplyingCloudSnapshot) return false;
       try {
         await authReadyPromise;
-        lastCloudSignature = JSON.stringify(dataToSync);
-        await setDoc(cloudDocRef, dataToSync, { merge: true });
+        if (!cloudAuth?.currentUser) {
+          await signInAnonymously(cloudAuth);
+        }
+        const payload = JSON.parse(JSON.stringify(dataToSync));
+        lastCloudSignature = JSON.stringify(payload);
+        await setDoc(cloudDocRef, payload, { merge: true });
+        setCloudSyncStatus('synced', 'Tersimpan di Firestore');
         return true;
-      } catch (_) {
+      } catch (err) {
+        setCloudSyncStatus('error', err?.code || err?.message || 'Tulis Firestore gagal');
         return false;
       }
     };
@@ -487,8 +516,14 @@
       try {
         await authReadyPromise;
         const snap = await getDoc(cloudDocRef);
-        return snap.exists() ? snap.data() : null;
-      } catch (_) {
+        if (!snap.exists()) return null;
+        const data = snap.data();
+        if (data && typeof data === 'object') {
+          lastCloudSignature = JSON.stringify(data);
+        }
+        return data || null;
+      } catch (err) {
+        setCloudSyncStatus('error', err?.code || err?.message || 'Load Firestore gagal');
         return null;
       }
     };
@@ -2225,7 +2260,8 @@
           applyBrandLogoToUI();
           if (isAdminActive) {
             renderAdminStudio();
-          } else {
+          }
+          if (!isAdminActive) {
             renderCurrentRoute();
             triggerImmediateAutoplayForActiveView();
           }
