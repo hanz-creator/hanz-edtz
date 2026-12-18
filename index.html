@@ -120,6 +120,15 @@
       pointer-events: none;
     }
   </style>
+
+  <script>
+    // Definisi awal agar onerror pada <video> aman dipanggil sebelum script body dieksekusi
+    if (typeof window.activateFallbackMotionBg !== 'function') {
+      window.activateFallbackMotionBg = function activateFallbackMotionBg() {
+        window.__pendingFallbackMotionBg = true;
+      };
+    }
+  </script>
 </head>
 
 <body class="bg-obsidian text-zinc-100 font-sans antialiased selection:bg-rose-600 selection:text-white overflow-x-hidden">
@@ -479,7 +488,7 @@
     const STORAGE_KEY_DATA = 'hanz_edtz_portfolio_data_v1';
     const STORAGE_KEY_ADMIN_AUTH = 'hanz_edtz_admin_active_v1';
     const ADMIN_SECRET_HASH = 'hanz_WB12';
-    const LOCKED_BG_VIDEO_SRC = 'background website.mp4';
+    const DEFAULT_BG_VIDEO_SRC = 'background website.mp4';
 
     const MENU_CATEGORIES = [
       { id: 'home', label: 'Home' },
@@ -525,7 +534,10 @@
           }))
         : defaults.about.modelPhotos;
 
-      const safeBgSrc = resolveMediaSrc(parsed.backgroundVideoSrc, LOCKED_BG_VIDEO_SRC) || LOCKED_BG_VIDEO_SRC;
+      const rawBgSrc = String(parsed.backgroundVideoSrc || '').trim();
+      const safeBgSrc = rawBgSrc && !rawBgSrc.startsWith('blob:')
+        ? rawBgSrc
+        : (resolveMediaSrc(parsed.backgroundVideoSrc, DEFAULT_BG_VIDEO_SRC) || DEFAULT_BG_VIDEO_SRC);
 
       return {
         ...defaults,
@@ -594,7 +606,10 @@
         if (!sanitized.logoSrc || String(sanitized.logoSrc).startsWith('blob:')) {
           sanitized.logoSrc = 'logo website.jpeg';
         }
-        sanitized.backgroundVideoSrc = resolveMediaSrc(sanitized.backgroundVideoSrc, LOCKED_BG_VIDEO_SRC) || LOCKED_BG_VIDEO_SRC;
+        const rawBg = String(sanitized.backgroundVideoSrc || '').trim();
+        sanitized.backgroundVideoSrc = rawBg && !rawBg.startsWith('blob:')
+          ? rawBg
+          : DEFAULT_BG_VIDEO_SRC;
 
         Object.keys(sanitized.itemsByCategory || {}).forEach((catKey) => {
           sanitized.itemsByCategory[catKey] = (sanitized.itemsByCategory[catKey] || []).map((it) => ({
@@ -623,6 +638,7 @@
     let adminActiveTab = 'general';
     var fallbackCanvasRafId = null;
     let isNavigatingRoute = false;
+    let previewSessionBgBlobUrl = '';
 
     function dismissPreloader() {
       const preloader = document.getElementById('intro-preloader');
@@ -667,6 +683,12 @@
       const canvasEl = document.getElementById('fallback-motion-canvas');
       if (!canvasEl) return;
 
+      if (previewSessionBgBlobUrl && videoEl) {
+        videoEl.classList.remove('hidden');
+        canvasEl.classList.add('hidden');
+        return;
+      }
+
       if (videoEl) videoEl.classList.add('hidden');
       canvasEl.classList.remove('hidden');
 
@@ -687,23 +709,30 @@
         const w = canvasEl.width;
         const h = canvasEl.height;
 
-        ctx.fillStyle = '#070709';
-        ctx.fillRect(0, 0, w, h);
+        ctx.clearRect(0, 0, w, h);
 
-        const cx1 = w * (0.5 + Math.cos(t * 0.45) * 0.25);
-        const cy1 = h * (0.45 + Math.sin(t * 0.35) * 0.2);
-        const grad1 = ctx.createRadialGradient(cx1, cy1, 20, cx1, cy1, Math.max(w, h) * 0.55);
-        grad1.addColorStop(0, 'rgba(225, 29, 72, 0.28)');
-        grad1.addColorStop(0.55, 'rgba(56, 189, 248, 0.09)');
+        const cx1 = w * (0.5 + Math.cos(t * 0.45) * 0.28);
+        const cy1 = h * (0.42 + Math.sin(t * 0.35) * 0.22);
+        const grad1 = ctx.createRadialGradient(cx1, cy1, 10, cx1, cy1, Math.max(w, h) * 0.58);
+        grad1.addColorStop(0, 'rgba(225, 29, 72, 0.34)');
+        grad1.addColorStop(0.5, 'rgba(56, 189, 248, 0.14)');
         grad1.addColorStop(1, 'rgba(7, 7, 9, 0)');
         ctx.fillStyle = grad1;
         ctx.fillRect(0, 0, w, h);
 
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
-        ctx.lineWidth = 1;
-        const barCount = 6;
+        const cx2 = w * (0.5 - Math.cos(t * 0.3) * 0.22);
+        const cy2 = h * (0.55 + Math.sin(t * 0.4) * 0.18);
+        const grad2 = ctx.createRadialGradient(cx2, cy2, 10, cx2, cy2, Math.max(w, h) * 0.45);
+        grad2.addColorStop(0, 'rgba(251, 113, 133, 0.22)');
+        grad2.addColorStop(1, 'rgba(7, 7, 9, 0)');
+        ctx.fillStyle = grad2;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
+        ctx.lineWidth = 1.2;
+        const barCount = 7;
         for (let i = 0; i < barCount; i++) {
-          const y = ((t * 48 + i * (h / barCount)) % (h + 80)) - 40;
+          const y = ((t * 54 + i * (h / barCount)) % (h + 80)) - 40;
           ctx.beginPath();
           ctx.moveTo(0, y);
           ctx.lineTo(w, y);
@@ -715,7 +744,7 @@
 
       fallbackCanvasRafId = requestAnimationFrame(renderFrame);
     }
-
+    window.activateFallbackMotionBg = activateFallbackMotionBg;
     function formatDuration(totalSeconds) {
       const sec = Math.max(0, Math.round(Number(totalSeconds) || 0));
       const mins = Math.floor(sec / 60);
@@ -774,9 +803,13 @@
         }
       });
       const bgVideo = document.getElementById('hero-loop-video');
+      const canvasEl = document.getElementById('fallback-motion-canvas');
       if (bgVideo) {
-        const bgSrc = resolveMediaSrc(portfolioData.backgroundVideoSrc, LOCKED_BG_VIDEO_SRC) || LOCKED_BG_VIDEO_SRC;
+        const rawBgSrc = String(portfolioData.backgroundVideoSrc || '').trim();
+        const bgSrc = previewSessionBgBlobUrl || (rawBgSrc && !rawBgSrc.startsWith('blob:') ? rawBgSrc : DEFAULT_BG_VIDEO_SRC);
         if (bgVideo.getAttribute('src') !== bgSrc) {
+          bgVideo.classList.remove('hidden');
+          if (canvasEl) canvasEl.classList.add('hidden');
           bgVideo.src = bgSrc;
           bgVideo.load();
         }
@@ -812,7 +845,7 @@
         heroTagline: 'Cinematic Video Editing • Cinematography • Film & Visual Storytelling',
         heroSubtext: 'Merangkai ritme visual, emosi cerita, dan presisi frame untuk setiap karya.',
         logoSrc: 'logo website.jpeg',
-        backgroundVideoSrc: LOCKED_BG_VIDEO_SRC,
+        backgroundVideoSrc: DEFAULT_BG_VIDEO_SRC,
         about: {
           introTitle: 'Halo, Saya Hanz',
           introBio: 'Editor video, sinematografer, dan pembuat film pendek yang berfokus pada ritme visual, emosi cerita, serta ketepatan transisi.',
@@ -1790,7 +1823,9 @@
       const logoUrl = document.getElementById('admin-logo-url').value.trim();
       const bgUrl = document.getElementById('admin-bg-url').value.trim();
       if (logoUrl && !logoUrl.startsWith('blob:')) portfolioData.logoSrc = logoUrl;
-      portfolioData.backgroundVideoSrc = resolveMediaSrc(bgUrl, LOCKED_BG_VIDEO_SRC) || LOCKED_BG_VIDEO_SRC;
+      if (bgUrl && !bgUrl.startsWith('blob:')) {
+        portfolioData.backgroundVideoSrc = bgUrl;
+      }
 
       portfolioData.contact = {
         whatsapp: document.getElementById('admin-contact-wa').value.trim(),
@@ -1819,12 +1854,28 @@
         showToast('Logo diperbarui.');
       } else if (targetType === 'bg') {
         const fixedName = encodeURI(file.name);
+        if (previewSessionBgBlobUrl) {
+          try { URL.revokeObjectURL(previewSessionBgBlobUrl); } catch (_) {}
+        }
+        previewSessionBgBlobUrl = URL.createObjectURL(file);
+
         portfolioData.backgroundVideoSrc = fixedName;
         const input = document.getElementById('admin-bg-url');
         if (input) input.value = fixedName;
         savePortfolioData(portfolioData);
-        applyBrandLogoToUI();
-        showToast('Video latar belakang disimpan (pastikan file ada di folder hosting).');
+
+        const bgVideo = document.getElementById('hero-loop-video');
+        const canvasEl = document.getElementById('fallback-motion-canvas');
+        if (bgVideo) {
+          bgVideo.classList.remove('hidden');
+          if (canvasEl) canvasEl.classList.add('hidden');
+          bgVideo.muted = true;
+          bgVideo.loop = true;
+          bgVideo.src = previewSessionBgBlobUrl;
+          bgVideo.load();
+          bgVideo.play().catch(() => {});
+        }
+        showToast('Video latar belakang dimuat di preview & path permanen disimpan.');
       }
     }
 
@@ -2014,7 +2065,7 @@
                   </div>
                   <div>
                     <label class="block text-xs font-mono text-zinc-400 mb-1">URL / Path Video Background (Tetap)</label>
-                    <input id="admin-bg-url" type="text" value="${d.backgroundVideoSrc || LOCKED_BG_VIDEO_SRC}" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-white/15 text-sm text-white" />
+                    <input id="admin-bg-url" type="text" value="${d.backgroundVideoSrc || DEFAULT_BG_VIDEO_SRC}" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-white/15 text-sm text-white" />
                     <input type="file" accept="video/*" onchange="handleAdminMediaUpload(event, 'bg')" class="mt-2 text-xs text-zinc-400" />
                   </div>
                 </div>
@@ -2139,6 +2190,9 @@
     });
 
     window.addEventListener('DOMContentLoaded', () => {
+      if (window.__pendingFallbackMotionBg) {
+        activateFallbackMotionBg();
+      }
       applyBrandLogoToUI();
       updateActiveNavUI();
       updateVideoBackgroundLayout(currentRoute);
